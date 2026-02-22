@@ -1,0 +1,21 @@
+# uploads/fotograflar/.htaccess
+# Sporcu profil fotograflari
+# Sadece resim dosyalarina izin ver, dizin listelemeyi engelle
+
+Options -Indexes
+
+# Dogrudan erisimi engelle
+Order Allow,Deny
+Deny from all
+
+# YALNIZCA resim dosyalarina izin ver (PHP upload sonrasi sunucu tarafindan servis edilir)
+<FilesMatch "\.(jpg|jpeg|png|gif|webp)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# PHP, CGI vb. calistirmayi engelle
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi|sh|bash)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

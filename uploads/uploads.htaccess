@@ -1,0 +1,11 @@
+# uploads/.htaccess
+# Ana yuklemeler klasoru
+# PHP calistirmayi ve dizin listelemeyi engelle
+
+Options -Indexes
+
+# Hicbir PHP dosyasi bu klasorde calistirilmasin
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi|sh|bash)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

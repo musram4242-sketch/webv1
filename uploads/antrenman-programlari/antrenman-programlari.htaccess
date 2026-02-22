@@ -1,0 +1,14 @@
+# uploads/antrenman-programlari/.htaccess
+# Antrenman plan dosyalari (PDF, Word, gorsel)
+# Dogrudan erisimi engelle, PHP uzerinden servis et
+
+Options -Indexes
+
+Order Allow,Deny
+Deny from all
+
+# PHP, CGI vb. calistirmayi engelle
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi|sh|bash)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

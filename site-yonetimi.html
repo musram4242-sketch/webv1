@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Yönetimi - Orca Swim Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root { --red: #D01C2A; --navy: #0D1B2A; --gray: #f0f2f5; --text: #1a1a2e; --brd: #e5e9f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Nunito', sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
+        header {
+            background: var(--navy);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+        }
+        .hl { display: flex; align-items: center; gap: 14px; }
+        .bk {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.15);
+            color: white;
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .bk:hover { background: var(--red); }
+        .pt h1 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: white; letter-spacing: 1.5px; }
+        .pt span { font-size: 11px; color: #c8cdd4; }
+        main { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(13,27,42,0.1);
+            border: 1px solid var(--brd);
+            margin-bottom: 24px;
+        }
+        .card h2 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--brd); }
+        .fg { margin-bottom: 16px; }
+        .fg label { display: block; font-size: 11px; font-weight: 800; color: #555; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+        .fg input { width: 100%; border: 1.5px solid var(--brd); border-radius: 10px; padding: 11px 14px; font-size: 14px; font-family: inherit; }
+        .fg input:focus { outline: none; border-color: var(--red); }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--red); color: white; border: none; border-radius: 10px; padding: 12px 20px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; }
+        .btn:hover { background: #a01520; }
+        .btn-sec { background: var(--navy); }
+        .btn-sec:hover { background: #1a2d44; }
+        .msg { padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 700; display: none; }
+        .msg.err { background: #fef2f2; border: 1px solid #fecaca; color: var(--red); }
+        .msg.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+        .msg.show { display: block; }
+        .list { list-style: none; }
+        .list li { padding: 12px 14px; border: 1px solid var(--brd); border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; background: #fafbfc; }
+        .list li .ad { font-weight: 800; color: var(--navy); }
+        .list li .kullanici { font-size: 12px; color: #64748b; }
+        .forbidden { text-align: center; padding: 48px 20px; color: #64748b; }
+        .forbidden h2 { font-size: 18px; margin-bottom: 10px; color: var(--navy); }
+    </style>
+</head>
+<body>
+<header>
+    <div class="hl">
+        <a href="dashboard.html" class="bk" title="Panele dön"><i class="fas fa-arrow-left"></i></a>
+        <div class="pt">
+            <h1>ORCA SWIM CLUB</h1>
+            <span>Site Yönetimi</span>
+        </div>
+    </div>
+</header>
+<main>
+    <div id="yonetici-icerik" style="display:none;">
+        <div class="card">
+            <h2><i class="fas fa-user-plus" style="color:var(--red);margin-right:8px;"></i>Yeni Antrenör Ekle</h2>
+            <div id="form-msg" class="msg"></div>
+            <form id="antrenor-form">
+                <div class="grid2">
+                    <div class="fg">
+                        <label>Ad *</label>
+                        <input type="text" id="ad" name="ad" required>
+                    </div>
+                    <div class="fg">
+                        <label>Soyad *</label>
+                        <input type="text" id="soyad" name="soyad" required>
+                    </div>
+                </div>
+                <div class="fg">
+                    <label>Giriş için kullanıcı adı *</label>
+                    <input type="text" id="kullanici_adi" name="kullanici_adi" required placeholder="örn: ahmet.yilmaz">
+                </div>
+                <div class="fg">
+                    <label>Şifre (en az 6 karakter) *</label>
+                    <input type="password" id="sifre" name="sifre" required minlength="6" placeholder="••••••••">
+                </div>
+                <div class="grid2">
+                    <div class="fg">
+                        <label>E-posta</label>
+                        <input type="email" id="email" name="email" placeholder="opsiyonel">
+                    </div>
+                    <div class="fg">
+                        <label>Telefon</label>
+                        <input type="tel" id="telefon" name="telefon" placeholder="opsiyonel">
+                    </div>
+                </div>
+                <button type="submit" class="btn"><i class="fas fa-save"></i> Antrenör Ekle</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2><i class="fas fa-users" style="color:var(--red);margin-right:8px;"></i>Kayıtlı Antrenörler</h2>
+            <ul class="list" id="antrenor-listesi">
+                <li class="empty">Yükleniyor…</li>
+            </ul>
+        </div>
+    </div>
+    <div id="forbidden" class="card forbidden" style="display:none;">
+        <h2>Bu sayfaya sadece yönetici erişebilir</h2>
+        <p>Antrenör eklemek için yönetici hesabıyla giriş yapmalısınız.</p>
+        <a href="dashboard.html" class="btn btn-sec" style="margin-top:16px;text-decoration:none;color:white;">Panele Dön</a>
+    </div>
+</main>
+<script>
+(function(){
+  var csrfToken = '';
+  function msg(el, text, ok) {
+    var m = document.getElementById(el);
+    m.textContent = text;
+    m.className = 'msg show ' + (ok ? 'ok' : 'err');
+  }
+  function antrenorListele() {
+    fetch('api/antrenorler.php', { credentials: 'same-origin' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var ul = document.getElementById('antrenor-listesi');
+        var list = (d && d.antrenorler) ? d.antrenorler : [];
+        if (list.length === 0) {
+          ul.innerHTML = '<li class="empty" style="color:#94a3b8;">Henüz antrenör eklenmemiş.</li>';
+          return;
+        }
+        ul.innerHTML = list.map(function(a){
+          return '<li><span><span class="ad">' + (a.ad + ' ' + a.soyad) + '</span><br><span class="kullanici">ID: ' + a.id + (a.email ? ' · ' + a.email : '') + '</span></span></li>';
+        }).join('');
+      })
+      .catch(function(){ document.getElementById('antrenor-listesi').innerHTML = '<li class="empty" style="color:#94a3b8;">Liste yüklenemedi.</li>'; });
+  }
+  fetch('api/me.php', { credentials: 'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.giris) { window.location.href = 'giris.php'; return; }
+      if (d.rol !== 'yonetici') {
+        document.getElementById('forbidden').style.display = 'block';
+        return;
+      }
+      document.getElementById('yonetici-icerik').style.display = 'block';
+      antrenorListele();
+    })
+    .catch(function(){ window.location.href = 'giris.php'; });
+  document.getElementById('antrenor-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msgEl = document.getElementById('form-msg');
+    fetch('api/csrf.php', { credentials: 'same-origin' }).then(function(r){ return r.json(); })
+      .then(function(cr){
+        csrfToken = (cr && cr.token) ? cr.token : '';
+        return fetch('api/antrenor_ekle.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            ad: document.getElementById('ad').value.trim(),
+            soyad: document.getElementById('soyad').value.trim(),
+            kullanici_adi: document.getElementById('kullanici_adi').value.trim(),
+            sifre: document.getElementById('sifre').value,
+            email: document.getElementById('email').value.trim() || undefined,
+            telefon: document.getElementById('telefon').value.trim() || undefined
+          })
+        });
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d.basari) {
+          msg('form-msg', d.mesaj || 'Antrenör eklendi.', true);
+          document.getElementById('antrenor-form').reset();
+          antrenorListele();
+        } else {
+          msg('form-msg', d.hata || 'İşlem başarısız.', false);
+        }
+      })
+      .catch(function(){ msg('form-msg', 'Sunucu hatası.', false); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antrenör Performans - Orca Swim Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --red: #D01C2A; --red-dark: #a01520;
+            --navy: #0D1B2A; --navy-light: #1a2d44;
+            --white: #fff; --gray: #f0f2f5; --gray-mid: #c8cdd4;
+            --text: #1a1a2e; --border: #e5e9f0;
+            --card-shadow: 0 4px 20px rgba(13,27,42,0.10);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Nunito',sans-serif; background:var(--gray); color:var(--text); min-height:100vh; }
+
+        /* HEADER */
+        header { background:var(--navy); padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:70px; position:sticky; top:0; z-index:100; box-shadow:0 2px 16px rgba(0,0,0,0.25); }
+        .header-left { display:flex; align-items:center; gap:14px; }
+        .back-btn { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:white; width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; text-decoration:none; font-size:15px; transition:all 0.2s; flex-shrink:0; }
+        .back-btn:hover { background:var(--red); border-color:var(--red); }
+        .logo-wrap { width:44px; height:44px; border-radius:50%; overflow:hidden; background:white; display:flex; align-items:center; justify-content:center; border:2px solid var(--red); flex-shrink:0; }
+        .logo-wrap img { width:100%; height:100%; object-fit:cover; }
+        .page-title h1 { font-family:'Bebas Neue',sans-serif; font-size:20px; color:white; letter-spacing:1.5px; line-height:1; }
+        .page-title span { font-size:11px; color:var(--gray-mid); letter-spacing:1px; }
+        .user-avatar { width:38px; height:38px; background:var(--red); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:15px; cursor:pointer; }
+
+        /* TABS */
+        .tabs-wrapper { background:var(--navy); padding:0 24px; display:flex; gap:4px; border-top:1px solid rgba(255,255,255,0.07); overflow-x:auto; }
+        .tabs-wrapper::-webkit-scrollbar { display:none; }
+        .tab-btn { background:transparent; border:none; color:rgba(255,255,255,0.45); padding:14px 20px; font-family:'Nunito',sans-serif; font-weight:700; font-size:13px; cursor:pointer; border-bottom:3px solid transparent; transition:all 0.2s; display:flex; align-items:center; gap:8px; white-space:nowrap; flex-shrink:0; }
+        .tab-btn:hover { color:rgba(255,255,255,0.8); }
+        .tab-btn.active { color:white; border-bottom-color:var(--red); }
+
+        /* YETKİ ROZET */
+        .yetki-badge-header { display:flex; align-items:center; gap:8px; }
+        .yetki-chip { font-size:10px; font-weight:800; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; }
+        .yetki-yonetici { background:rgba(208,28,42,0.2); color:#ff6b7a; border:1px solid rgba(208,28,42,0.3); }
+        .yetki-antrenor { background:rgba(59,130,246,0.2); color:#93c5fd; border:1px solid rgba(59,130,246,0.3); }
+
+        main { max-width:960px; margin:0 auto; padding:28px 20px 60px; }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; animation:fadeIn 0.25s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+        /* CARD */
+        .card { background:white; border-radius:16px; padding:24px; box-shadow:var(--card-shadow); margin-bottom:20px; border:1px solid var(--border); }
+        .card-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+        .card-header-icon { width:42px; height:42px; background:#fef2f2; color:var(--red); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+        .card-header h2 { font-size:17px; font-weight:800; color:var(--navy); }
+        .card-header p { font-size:12px; color:#888; margin-top:2px; }
+        .card-header-right { margin-left:auto; }
+
+        /* FORM */
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+        .form-row.three { grid-template-columns:1fr 1fr 1fr; }
+        .form-row.single { grid-template-columns:1fr; }
+        .form-group { display:flex; flex-direction:column; gap:6px; }
+        label { font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.5px; }
+        input, select { border:1.5px solid var(--border); border-radius:10px; padding:11px 14px; font-family:'Nunito',sans-serif; font-size:14px; font-weight:600; color:var(--text); background:#fafbfc; transition:border-color 0.2s; outline:none; width:100%; }
+        input:focus, select:focus { border-color:var(--red); background:white; }
+
+        /* BUTTONS */
+        .btn { border:none; border-radius:10px; padding:12px 20px; font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all 0.2s; }
+        .btn-primary { background:var(--red); color:white; }
+        .btn-primary:hover { background:var(--red-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(208,28,42,0.3); }
+        .btn-secondary { background:var(--navy); color:white; }
+        .btn-secondary:hover { background:var(--navy-light); transform:translateY(-1px); }
+        .btn-outline { background:white; color:var(--navy); border:1.5px solid var(--border); }
+        .btn-outline:hover { border-color:var(--red); color:var(--red); }
+        .btn-sm { padding:7px 14px; font-size:12px; border-radius:8px; }
+        .btn-row { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+
+        /* YETKİ UYARI BANNER */
+        .yetki-banner { background:linear-gradient(135deg,#1a2d44,#0D1B2A); border:1px solid rgba(208,28,42,0.3); border-radius:14px; padding:16px 20px; display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+        .yetki-banner i { color:var(--red); font-size:22px; flex-shrink:0; }
+        .yetki-banner p { color:rgba(255,255,255,0.7); font-size:13px; line-height:1.5; }
+        .yetki-banner strong { color:white; }
+
+        /* ANTRENÖR LİSTESİ */
+        .antrenor-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+
+        .antrenor-kart {
+            background:white; border:1.5px solid var(--border); border-radius:16px;
+            overflow:hidden; transition:all 0.2s; position:relative;
+        }
+        .antrenor-kart:hover { border-color:rgba(208,28,42,0.25); box-shadow:0 6px 24px rgba(208,28,42,0.08); transform:translateY(-2px); }
+
+        .antrenor-kart-top { padding:20px; display:flex; align-items:center; gap:14px; }
+        .antrenor-avatar { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; color:white; flex-shrink:0; }
+        .av-red { background:linear-gradient(135deg,var(--red),var(--red-dark)); }
+        .av-navy { background:linear-gradient(135deg,var(--navy),var(--navy-light)); }
+        .av-teal { background:linear-gradient(135deg,#0d9488,#0f766e); }
+        .av-purple { background:linear-gradient(135deg,#7c3aed,#5b21b6); }
+        .av-orange { background:linear-gradient(135deg,#ea580c,#c2410c); }
+
+        .antrenor-info { flex:1; min-width:0; }
+        .antrenor-ad { font-size:15px; font-weight:800; color:var(--navy); }
+        .antrenor-meta { font-size:12px; color:#888; margin-top:3px; }
+        .antrenor-grup { font-size:11px; color:var(--red); font-weight:700; margin-top:2px; }
+
+        .yetki-badge { display:inline-block; font-size:10px; font-weight:800; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; margin-top:4px; }
+        .yetki-tam { background:#fef2f2; color:var(--red); }
+        .yetki-sinirli { background:#eff6ff; color:#2563eb; }
+        .yetki-joker { background:#faf5ff; color:#7c3aed; }
+
+        .antrenor-kart-actions { border-top:1px solid var(--border); padding:12px 16px; display:flex; gap:8px; flex-wrap:wrap; background:#fafbfc; }
+
+        .aksiyon-btn { flex:1; min-width:0; border:none; border-radius:10px; padding:10px 8px; font-family:'Nunito',sans-serif; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.2s; text-decoration:none; white-space:nowrap; }
+        .ab-yoklama { background:#eff6ff; color:#2563eb; }
+        .ab-yoklama:hover { background:#2563eb; color:white; }
+        .ab-sporcu { background:#f0fdf4; color:#16a34a; }
+        .ab-sporcu:hover { background:#16a34a; color:white; }
+        .ab-perf { background:#fff7ed; color:#ea580c; }
+        .ab-perf:hover { background:#ea580c; color:white; }
+        .ab-antrenman { background:#faf5ff; color:#7c3aed; }
+        .ab-antrenman:hover { background:#7c3aed; color:white; }
+
+        .edit-btn { position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:8px; background:rgba(13,27,42,0.06); border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; transition:all 0.2s; }
+        .edit-btn:hover { background:var(--red); color:white; }
+
+        /* ANTRENMAN LİSTE MODAL */
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:1000; align-items:flex-end; justify-content:center; }
+        .modal-overlay.acik { display:flex; }
+
+        .modal-sheet {
+            background:white; border-radius:24px 24px 0 0; width:100%; max-width:600px;
+            max-height:85vh; overflow-y:auto; padding:0;
+            animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+
+        .modal-handle { width:40px; height:4px; background:#ddd; border-radius:4px; margin:14px auto 0; }
+        .modal-header { padding:16px 20px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); position:sticky; top:0; background:white; z-index:10; }
+        .modal-header h3 { font-size:16px; font-weight:900; color:var(--navy); }
+        .modal-header p { font-size:12px; color:#888; margin-top:2px; }
+        .modal-close-btn { width:32px; height:32px; border-radius:8px; background:#f0f2f5; border:none; color:#666; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all 0.2s; }
+        .modal-close-btn:hover { background:var(--red); color:white; }
+
+        .modal-date-nav { padding:12px 20px; display:flex; align-items:center; justify-content:space-between; background:#fafbfc; border-bottom:1px solid var(--border); }
+        .date-nav-btn { width:34px; height:34px; border-radius:8px; background:white; border:1.5px solid var(--border); color:var(--navy); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all 0.2s; }
+        .date-nav-btn:hover { border-color:var(--red); color:var(--red); }
+        .modal-tarih { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--navy); letter-spacing:1px; text-align:center; }
+        .modal-tarih-alt { font-size:11px; color:#888; text-align:center; }
+
+        .modal-body { padding:16px 20px; }
+
+        /* ANTRENMAN SATIRI */
+        .antrenman-satir {
+            display:flex; align-items:center; gap:12px;
+            padding:12px 14px; background:#fafbfc; border:1.5px solid var(--border);
+            border-radius:12px; margin-bottom:10px; transition:all 0.2s;
+        }
+        .antrenman-satir.yapildi { background:#f0fdf4; border-color:#bbf7d0; }
+        .antrenman-satir.yapildi .sporcu-antrenman-ad { text-decoration:line-through; color:#aaa; }
+
+        .antrenman-checkbox { width:22px; height:22px; border-radius:6px; border:2px solid var(--border); background:white; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; }
+        .antrenman-satir.yapildi .antrenman-checkbox { background:#16a34a; border-color:#16a34a; }
+        .antrenman-checkbox i { color:white; font-size:12px; display:none; }
+        .antrenman-satir.yapildi .antrenman-checkbox i { display:block; }
+
+        .sporcu-antrenman-avatar { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:white; flex-shrink:0; background:linear-gradient(135deg,var(--navy),var(--navy-light)); }
+        .sporcu-antrenman-info { flex:1; min-width:0; }
+        .sporcu-antrenman-ad { font-size:14px; font-weight:800; color:var(--navy); transition:all 0.2s; }
+        .sporcu-antrenman-grup { font-size:11px; color:#888; }
+        .antrenman-saat { font-size:12px; font-weight:700; color:#aaa; flex-shrink:0; }
+
+        .antrenman-bos { text-align:center; padding:32px 20px; color:#aaa; }
+        .antrenman-bos i { font-size:40px; display:block; margin-bottom:12px; color:#ddd; }
+
+        /* İSTATİSTİK KARTLARI */
+        .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+        .stat-kart { background:white; border-radius:14px; padding:18px; border:1px solid var(--border); box-shadow:var(--card-shadow); text-align:center; }
+        .stat-sayi { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--red); line-height:1; }
+        .stat-label { font-size:11px; font-weight:700; color:#888; text-transform:uppercase; letter-spacing:0.5px; margin-top:4px; }
+
+        /* EMPTY */
+        .empty-state { text-align:center; padding:40px 20px; color:#aaa; }
+        .empty-state i { font-size:44px; margin-bottom:12px; color:#ddd; display:block; }
+        .empty-state p { font-size:15px; font-weight:700; }
+
+        /* TOAST */
+        .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(120px); background:var(--navy); color:white; padding:14px 24px; border-radius:12px; font-weight:700; font-size:14px; display:flex; align-items:center; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,0.2); z-index:9999; transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); white-space:nowrap; }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+
+        /* ANTRENÖR EKLEME YETKİ UYARI */
+        .role-locked { opacity:0.5; pointer-events:none; filter:blur(1px); }
+        .lock-overlay { position:relative; }
+        .lock-overlay::after { content:'🔒'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:32px; z-index:10; }
+
+        @media (max-width:600px) {
+            header { padding:0 12px; height:60px; }
+            .page-title h1 { font-size:15px; }
+            .page-title span { display:none; }
+            main { padding:16px 12px 50px; }
+            .card { padding:16px; }
+            .tab-btn { padding:12px 12px; font-size:12px; }
+            .tab-btn i { display:none; }
+            .form-row { grid-template-columns:1fr; }
+            .form-row.three { grid-template-columns:1fr 1fr; }
+            .antrenor-grid { grid-template-columns:1fr; }
+            .stats-row { grid-template-columns:repeat(3,1fr); gap:8px; }
+            .stat-kart { padding:12px 8px; }
+            .stat-sayi { font-size:28px; }
+            .antrenor-kart-actions { gap:6px; }
+            .aksiyon-btn { font-size:11px; padding:9px 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <div class="logo-wrap"><img src="orca.jpg" alt="Orca"></div>
+        <div class="page-title">
+            <h1>ANTRENÖR PERFORMANS</h1>
+            <span>Orca Swim Club</span>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+        <div class="yetki-badge-header">
+            <div class="user-avatar" id="header-avatar">A</div>
+        </div>
+    </div>
+</header>
+
+<div class="tabs-wrapper">
+    <button class="tab-btn active" onclick="switchTab('liste', this)">
+        <i class="fas fa-users"></i> Antrenör Listesi
+    </button>
+    <button class="tab-btn" id="tab-btn-ekle" onclick="switchTab('ekle', this)">
+        <i class="fas fa-user-plus"></i> Antrenör Ekle
+    </button>
+</div>
+
+<main>
+
+    <!-- ===== TAB 1: ANTRENÖR LİSTESİ ===== -->
+    <div id="tab-liste" class="tab-content active">
+
+        <!-- İstatistikler -->
+        <div class="stats-row">
+            <div class="stat-kart">
+                <div class="stat-sayi" id="stat-toplam">0</div>
+                <div class="stat-label">Toplam Antrenör</div>
+            </div>
+            <div class="stat-kart">
+                <div class="stat-sayi" id="stat-aktif">0</div>
+                <div class="stat-label">Aktif Grup</div>
+            </div>
+            <div class="stat-kart">
+                <div class="stat-sayi" id="stat-sporcu">0</div>
+                <div class="stat-label">Toplam Sporcu</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon"><i class="fas fa-id-badge"></i></div>
+                <div><h2>Antrenör Kadrosu</h2><p>Tüm antrenörleri görüntüle ve yönet</p></div>
+            </div>
+            <div class="antrenor-grid" id="antrenor-grid"></div>
+        </div>
+    </div>
+
+    <!-- ===== TAB 2: ANTRENÖR EKLE ===== -->
+    <div id="tab-ekle" class="tab-content">
+
+        <!-- Yetki uyarı banner -->
+        <div class="yetki-banner" id="yetki-banner" style="display:none;">
+            <i class="fas fa-shield-alt"></i>
+            <p><strong>Erişim Kısıtlı</strong><br>Bu bölüm yalnızca <strong>Kulüp Yöneticisi</strong> ve <strong>Joker yetkili antrenörler</strong> tarafından görüntülenebilir. Şu anki rolünüz bu sayfaya erişim için yeterli değil.</p>
+        </div>
+
+        <div id="ekle-form-wrap">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-icon"><i class="fas fa-user-plus"></i></div>
+                    <div><h2>Yeni Antrenör Ekle</h2><p>Kulübe antrenör kaydı oluştur</p></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Ad</label>
+                        <input type="text" id="ekle-ad" placeholder="Antrenörün adı">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Soyad</label>
+                        <input type="text" id="ekle-soyad" placeholder="Antrenörün soyadı">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Telefon</label>
+                        <input type="tel" id="ekle-tel" placeholder="05xx xxx xx xx" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> E-posta</label>
+                        <input type="email" id="ekle-email" placeholder="antrenor@orca.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-layer-group"></i> Sorumlu Grup</label>
+                        <select id="ekle-grup">
+                            <option value="">Seçin...</option>
+                            <option>Küçükler (8-10 yaş)</option>
+                            <option>Yıldızlar (11-13 yaş)</option>
+                            <option>Gençler (14-17 yaş)</option>
+                            <option>Büyükler (18+)</option>
+                            <option>Tüm Gruplar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> Yetki Rolü</label>
+                        <select id="ekle-yetki">
+                            <option value="sinirli">Sınırlı Antrenör</option>
+                            <option value="tam">Tam Yetkili Antrenör</option>
+                            <option value="joker">Joker (Özel Erişim)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Kullanıcı Adı</label>
+                        <input type="text" id="ekle-kullanici" placeholder="giriş için kullanıcı adı">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-key"></i> Şifre</label>
+                        <input type="password" id="ekle-sifre" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="form-row single">
+                    <div class="form-group">
+                        <label><i class="fas fa-info-circle"></i> Not / Uzmanlık</label>
+                        <input type="text" id="ekle-not" placeholder="Örn: Serbest ve kelebek uzmanı, antrenörlük lisansı var...">
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="antrenorEkle()">
+                        <i class="fas fa-save"></i> Antrenörü Kaydet
+                    </button>
+                    <button class="btn btn-outline" onclick="ekleTemizle()">
+                        <i class="fas fa-eraser"></i> Temizle
+                    </button>
+                </div>
+            </div>
+
+            <!-- Yetki bilgisi -->
+            <div class="card" style="background:linear-gradient(135deg,#fafbfc,#f0f4ff);border:1px solid #e0e8ff;">
+                <div class="card-header" style="border-bottom:1px solid #e0e8ff;">
+                    <div class="card-header-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-info-circle"></i></div>
+                    <div><h2 style="color:#1e40af;">Yetki Rolleri Hakkında</h2><p>Antrenörlere atanabilecek roller ve erişim seviyeleri</p></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">
+                    <div style="background:white;border-radius:12px;padding:14px;border:1px solid #e0e8ff;">
+                        <div style="font-weight:800;color:var(--red);font-size:13px;margin-bottom:6px;"><i class="fas fa-user-shield"></i> Sınırlı Antrenör</div>
+                        <div style="font-size:12px;color:#555;line-height:1.6;">Yoklama, kendi sporcuları, performans girişi. Finans ve yönetim görünmez.</div>
+                    </div>
+                    <div style="background:white;border-radius:12px;padding:14px;border:1px solid #e0e8ff;">
+                        <div style="font-weight:800;color:#2563eb;font-size:13px;margin-bottom:6px;"><i class="fas fa-user-check"></i> Tam Yetkili</div>
+                        <div style="font-size:12px;color:#555;line-height:1.6;">Tüm antrenman ve sporcu işlemleri. Finans ve site yönetimi hariç.</div>
+                    </div>
+                    <div style="background:white;border-radius:12px;padding:14px;border:1px solid #e0e8ff;">
+                        <div style="font-weight:800;color:#7c3aed;font-size:13px;margin-bottom:6px;"><i class="fas fa-star"></i> Joker</div>
+                        <div style="font-size:12px;color:#555;line-height:1.6;">Özel sayfa bazlı ek yetkiler. Yönetici tarafından özelleştirilebilir.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ANTRENMAN LİSTE MODAL -->
+<div class="modal-overlay" id="antrenman-modal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+            <div>
+                <h3 id="modal-antrenor-ad">Antrenman Listesi</h3>
+                <p id="modal-antrenor-grup">Günlük sporcu takibi</p>
+            </div>
+            <button class="modal-close-btn" onclick="modalKapat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-date-nav">
+            <button class="date-nav-btn" onclick="gunDegistir(-1)"><i class="fas fa-chevron-left"></i></button>
+            <div>
+                <div class="modal-tarih" id="modal-tarih-text"></div>
+                <div class="modal-tarih-alt" id="modal-tarih-alt"></div>
+            </div>
+            <button class="date-nav-btn" onclick="gunDegistir(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle" id="toast-icon" style="color:#4ade80;"></i>
+    <span id="toast-msg">İşlem tamamlandı</span>
+</div>
+
+<script>
+// ─── MEVCUT KULLANICI ROLÜ ───
+// Gerçek projede session/PHP'den gelecek
+// 'yonetici' | 'tam' | 'sinirli' | 'joker'
+var mevcutRol = 'yonetici';
+var mevcutKullanici = 'Admin';
+
+// ─── ANTRENÖR VERİSİ ───
+var antrenorler = JSON.parse(localStorage.getItem('orca_antrenorler') || '[]') || [];
+
+// Grup sporcuları (localStorage'dan yüklenir)
+var grupSporcular = {};
+
+var avatarRenkler = ['av-red','av-teal','av-purple','av-orange','av-navy'];
+var modalAktifAntrenor = null;
+var modalAktifTarih = new Date();
+
+// ─── TAB GEÇİŞİ ───
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('tab-' + tabName).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ─── YETKİ KONTROLÜ ───
+function yetkiKontrol() {
+    var banner = document.getElementById('yetki-banner');
+    var form = document.getElementById('ekle-form-wrap');
+    var tabBtn = document.getElementById('tab-btn-ekle');
+
+    if (mevcutRol === 'yonetici' || mevcutRol === 'joker') {
+        banner.style.display = 'none';
+        form.style.opacity = '1';
+        form.style.pointerEvents = 'auto';
+    } else {
+        banner.style.display = 'flex';
+        form.style.opacity = '0.35';
+        form.style.pointerEvents = 'none';
+        tabBtn.style.opacity = '0.5';
+    }
+}
+
+// ─── ANTRENÖRLERİ RENDER ET ───
+function antrenorRender() {
+    var grid = document.getElementById('antrenor-grid');
+    var aktifAntrenorler = antrenorler;
+
+    // Sınırlı antrenör kendi kartını görür
+    if (mevcutRol === 'sinirli') {
+        aktifAntrenorler = antrenorler.filter(function(a) { return a.kullanici === mevcutKullanici; });
+    }
+
+    document.getElementById('stat-toplam').textContent = antrenorler.length;
+    document.getElementById('stat-aktif').textContent = [...new Set(antrenorler.map(function(a) { return a.grup; }))].length;
+    var toplamSporcu = antrenorler.reduce(function(t,a) { return t + (a.sporcuSayisi||0); }, 0);
+    document.getElementById('stat-sporcu').textContent = toplamSporcu;
+
+    if (aktifAntrenorler.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-users-slash"></i><p>Antrenör bulunamadı</p></div>';
+        return;
+    }
+
+    grid.innerHTML = aktifAntrenorler.map(function(a) {
+        var yetkiLabel = a.yetki === 'tam' ? 'Tam Yetkili' : a.yetki === 'joker' ? '⭐ Joker' : 'Sınırlı';
+        var yetkiClass = a.yetki === 'tam' ? 'yetki-tam' : a.yetki === 'joker' ? 'yetki-joker' : 'yetki-sinirli';
+        var editHTML = (mevcutRol === 'yonetici' || mevcutRol === 'joker') ?
+            '<button class="edit-btn" onclick="antrenorDuzenle(' + a.id + ')" title="Düzenle"><i class="fas fa-pen"></i></button>' : '';
+
+        return '<div class="antrenor-kart">' +
+            editHTML +
+            '<div class="antrenor-kart-top">' +
+                '<div class="antrenor-avatar ' + a.renk + '">' + a.ad[0] + a.soyad[0] + '</div>' +
+                '<div class="antrenor-info">' +
+                    '<div class="antrenor-ad">' + a.ad + ' ' + a.soyad + '</div>' +
+                    '<div class="antrenor-meta"><i class="fas fa-phone" style="font-size:10px;"></i> ' + a.tel + '</div>' +
+                    '<div class="antrenor-grup"><i class="fas fa-layer-group" style="font-size:10px;"></i> ' + a.grup + '</div>' +
+                    '<span class="yetki-badge ' + yetkiClass + '">' + yetkiLabel + '</span>' +
+                '</div>' +
+            '</div>' +
+            '<div class="antrenor-kart-actions">' +
+                '<a href="yoklama.html?antrenor=' + a.id + '" class="aksiyon-btn ab-yoklama"><i class="fas fa-clipboard-check"></i> Yoklama</a>' +
+                '<a href="sporcu-bilgi.html?antrenor=' + a.id + '" class="aksiyon-btn ab-sporcu"><i class="fas fa-id-card"></i> Sporcu</a>' +
+                '<a href="antrenman.html?antrenor=' + a.id + '" class="aksiyon-btn ab-perf"><i class="fas fa-stopwatch"></i> Performans</a>' +
+                '<button class="aksiyon-btn ab-antrenman" onclick="antrenmanModalAc(' + a.id + ')"><i class="fas fa-list-check"></i> Antrenman</button>' +
+            '</div>' +
+            '</div>';
+    }).join('');
+}
+
+// ─── ANTRENÖR EKLE ───
+function antrenorEkle() {
+    if (mevcutRol !== 'yonetici' && mevcutRol !== 'joker') {
+        showToast('Bu işlem için yetkiniz yok!', true); return;
+    }
+    var ad = document.getElementById('ekle-ad').value.trim();
+    var soyad = document.getElementById('ekle-soyad').value.trim();
+    var tel = document.getElementById('ekle-tel').value.trim();
+    var email = document.getElementById('ekle-email').value.trim();
+    var grup = document.getElementById('ekle-grup').value;
+    var yetki = document.getElementById('ekle-yetki').value;
+    var kullanici = document.getElementById('ekle-kullanici').value.trim();
+    var sifre = document.getElementById('ekle-sifre').value;
+    var not = document.getElementById('ekle-not').value.trim();
+
+    if (!ad || !soyad || !grup || !kullanici || !sifre) {
+        showToast('Lütfen zorunlu alanları doldurun!', true); return;
+    }
+
+    var renk = avatarRenkler[antrenorler.length % avatarRenkler.length];
+    var yeni = { id: Date.now(), ad:ad, soyad:soyad, tel:tel, email:email, grup:grup, yetki:yetki, kullanici:kullanici, not:not, renk:renk, sporcuSayisi: (grupSporcular[grup] || []).length };
+    antrenorler.push(yeni);
+    localStorage.setItem('orca_antrenorler', JSON.stringify(antrenorler));
+    antrenorRender();
+    ekleTemizle();
+    showToast(ad + ' ' + soyad + ' başarıyla eklendi!');
+
+    // Liste tabına geç
+    document.querySelectorAll('.tab-btn')[0].click();
+}
+
+function ekleTemizle() {
+    ['ekle-ad','ekle-soyad','ekle-tel','ekle-email','ekle-kullanici','ekle-sifre','ekle-not'].forEach(function(id) { document.getElementById(id).value = ''; });
+    document.getElementById('ekle-grup').value = '';
+    document.getElementById('ekle-yetki').value = 'sinirli';
+}
+
+function antrenorDuzenle(id) {
+    showToast('Düzenleme özelliği yakında eklenecek!');
+}
+
+// ─── ANTRENMAN MODAL ───
+function antrenmanModalAc(antrenorId) {
+    modalAktifAntrenor = antrenorler.find(function(a) { return a.id === antrenorId; });
+    modalAktifTarih = new Date();
+    document.getElementById('modal-antrenor-ad').textContent = modalAktifAntrenor.ad + ' ' + modalAktifAntrenor.soyad;
+    document.getElementById('modal-antrenor-grup').textContent = modalAktifAntrenor.grup + ' · Günlük Antrenman Takibi';
+    document.getElementById('antrenman-modal').classList.add('acik');
+    antrenmanListeRender();
+}
+
+function modalKapat() {
+    document.getElementById('antrenman-modal').classList.remove('acik');
+    modalAktifAntrenor = null;
+}
+
+document.getElementById('antrenman-modal').addEventListener('click', function(e) {
+    if (e.target === this) modalKapat();
+});
+
+function gunDegistir(yon) {
+    var yeniTarih = new Date(modalAktifTarih);
+    yeniTarih.setDate(yeniTarih.getDate() + yon);
+    // Gelecek tarih seçimi engelle
+    if (yeniTarih > new Date()) { showToast('Gelecek tarih seçilemez!', true); return; }
+    modalAktifTarih = yeniTarih;
+    antrenmanListeRender();
+}
+
+function tarihAnahtar(tarih) {
+    return tarih.toISOString().split('T')[0];
+}
+
+function antrenmanListeRender() {
+    var tarih = modalAktifTarih;
+    var gunler = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+    var aylar = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+    document.getElementById('modal-tarih-text').textContent =
+        tarih.getDate() + ' ' + aylar[tarih.getMonth()] + ' ' + tarih.getFullYear();
+    document.getElementById('modal-tarih-alt').textContent = gunler[tarih.getDay()];
+
+    var sporcular = grupSporcular[modalAktifAntrenor.grup] || [];
+    var storageKey = 'antrenman_' + modalAktifAntrenor.id + '_' + tarihAnahtar(tarih);
+    var kayitli = JSON.parse(localStorage.getItem(storageKey) || '{}');
+
+    var body = document.getElementById('modal-body');
+
+    if (sporcular.length === 0) {
+        body.innerHTML = '<div class="antrenman-bos"><i class="fas fa-users-slash"></i><p>Bu gruba ait sporcu bulunamadı</p></div>';
+        return;
+    }
+
+    // Özet
+    var yapildiSayisi = Object.values(kayitli).filter(Boolean).length;
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+        '<span style="font-size:13px;font-weight:700;color:#888;">' + sporcular.length + ' sporcu · ' + yapildiSayisi + ' antrenman yapıldı</span>' +
+        '<button class="btn btn-outline btn-sm" onclick="tumunuIsaretle()" style="font-size:11px;"><i class="fas fa-check-double"></i> Tümünü İşaretle</button>' +
+        '</div>';
+
+    sporcular.forEach(function(sporcu, i) {
+        var yapildi = kayitli[sporcu] === true;
+        var inits = sporcu.split(' ').map(function(k) { return k[0]; }).join('').slice(0,2).toUpperCase();
+        var renkler = ['#0D1B2A','#0d9488','#7c3aed','#D01C2A','#ea580c'];
+        var renk = renkler[i % renkler.length];
+
+        html += '<div class="antrenman-satir' + (yapildi ? ' yapildi' : '') + '" id="satir-' + i + '" onclick="antrenmanToggle(\'' + sporcu.replace(/'/g,"\\'") + '\',' + i + ')">' +
+            '<div class="antrenman-checkbox"><i class="fas fa-check"></i></div>' +
+            '<div class="sporcu-antrenman-avatar" style="background:linear-gradient(135deg,' + renk + ',' + renk + 'cc);">' + inits + '</div>' +
+            '<div class="sporcu-antrenman-info">' +
+                '<div class="sporcu-antrenman-ad">' + sporcu + '</div>' +
+                '<div class="sporcu-antrenman-grup">' + modalAktifAntrenor.grup + '</div>' +
+            '</div>' +
+            '<div class="antrenman-saat">' + (yapildi ? '<i class="fas fa-check" style="color:#16a34a;"></i>' : '') + '</div>' +
+            '</div>';
+    });
+
+    body.innerHTML = html;
+}
+
+function antrenmanToggle(sporcu, idx) {
+    var storageKey = 'antrenman_' + modalAktifAntrenor.id + '_' + tarihAnahtar(modalAktifTarih);
+    var kayitli = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    kayitli[sporcu] = !kayitli[sporcu];
+    localStorage.setItem(storageKey, JSON.stringify(kayitli));
+    antrenmanListeRender();
+
+    if (kayitli[sporcu]) {
+        showToast(sporcu + ' antrenman yaptı ✓');
+    }
+}
+
+function tumunuIsaretle() {
+    var sporcular = grupSporcular[modalAktifAntrenor.grup] || [];
+    var storageKey = 'antrenman_' + modalAktifAntrenor.id + '_' + tarihAnahtar(modalAktifTarih);
+    var kayitli = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    var tumYapildi = sporcular.every(function(s) { return kayitli[s] === true; });
+    sporcular.forEach(function(s) { kayitli[s] = !tumYapildi; });
+    localStorage.setItem(storageKey, JSON.stringify(kayitli));
+    antrenmanListeRender();
+    showToast(tumYapildi ? 'Tüm işaretler kaldırıldı' : 'Tüm sporcular işaretlendi ✓');
+}
+
+// ─── TOAST ───
+function showToast(msg, isErr) {
+    var t = document.getElementById('toast');
+    var icon = document.getElementById('toast-icon');
+    document.getElementById('toast-msg').textContent = msg;
+    if (isErr) { t.style.background='#D01C2A'; icon.style.color='#fca5a5'; icon.className='fas fa-exclamation-circle'; }
+    else { t.style.background='#0D1B2A'; icon.style.color='#4ade80'; icon.className='fas fa-check-circle'; }
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+// ─── BAŞLANGIÇ ───
+yetkiKontrol();
+antrenorRender();
+</script>
+</body>
+</html>

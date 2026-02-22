@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veri Sıfırlama — Orca Swim Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --red:#D01C2A;--redd:#a01520;--navy:#0D1B2A;--navyl:#1a2d44;
+  --gray:#f0f2f5;--text:#1a1a2e;--brd:#e5e9f0;
+  --green:#16a34a;--amber:#d97706;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--gray);color:var(--text);min-height:100vh;}
+
+header{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:70px;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.25);}
+.hl{display:flex;align-items:center;gap:14px;}
+.bk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:white;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;transition:all .2s;}
+.bk:hover{background:var(--red);}
+.lw{width:44px;height:44px;border-radius:50%;overflow:hidden;background:white;display:flex;align-items:center;justify-content:center;border:2px solid var(--red);}
+.lw img{width:100%;height:100%;object-fit:cover;}
+.pt h1{font-family:'Bebas Neue',sans-serif;font-size:20px;color:white;letter-spacing:1.5px;line-height:1;}
+.pt span{font-size:11px;color:#c8cdd4;letter-spacing:1px;}
+
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px;}
+
+/* UYARI BANNER */
+.uyari-banner{background:linear-gradient(135deg,#7f1d1d,#991b1b);border-radius:18px;padding:28px 28px 24px;margin-bottom:24px;position:relative;overflow:hidden;}
+.uyari-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.04);}
+.uyari-ust{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.uyari-ikon{width:52px;height:52px;background:rgba(255,255,255,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fca5a5;flex-shrink:0;}
+.uyari-baslik{font-family:'Bebas Neue',sans-serif;font-size:22px;color:white;letter-spacing:1px;line-height:1.1;}
+.uyari-alt{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;}
+.uyari-text{font-size:13px;color:rgba(255,255,255,.75);line-height:1.7;border-top:1px solid rgba(255,255,255,.1);padding-top:14px;}
+.uyari-text strong{color:white;}
+
+/* KART */
+.card{background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(13,27,42,.08);margin-bottom:16px;border:1px solid var(--brd);}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--brd);}
+.ch-ikon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ch-ikon.kirmizi{background:#fef2f2;color:var(--red);}
+.ch-ikon.yesil{background:#f0fdf4;color:var(--green);}
+.ch-ikon.mavi{background:#eff6ff;color:#2563eb;}
+.ch-ikon.turuncu{background:#fffbeb;color:var(--amber);}
+.card-header h2{font-size:15px;font-weight:800;color:var(--navy);}
+.card-header p{font-size:12px;color:#888;margin-top:1px;}
+
+/* KEY LİSTESİ */
+.key-liste{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;}
+.key-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px solid var(--brd);transition:all .2s;}
+.key-item.temizlendi{background:#f0fdf4;border-color:#bbf7d0;}
+.key-item.bos{background:#fafafa;opacity:.55;}
+.ki-sol{display:flex;align-items:center;gap:10px;}
+.ki-key{font-family:'Courier New',monospace;font-size:12px;font-weight:700;color:#475569;}
+.ki-boyut{font-size:11px;color:#94a3b8;margin-top:1px;}
+.ki-durum{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+.ki-dolu{background:#fef2f2;color:var(--red);}
+.ki-bos{background:#f1f5f9;color:#94a3b8;}
+.ki-ok{background:#f0fdf4;color:var(--green);}
+
+/* BUTONLAR */
+.btn{border:none;border-radius:11px;padding:12px 22px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+.btn-red{background:var(--red);color:white;width:100%;justify-content:center;font-size:15px;padding:14px;}
+.btn-red:hover{background:var(--redd);transform:translateY(-1px);}
+.btn-red:disabled{background:#94a3b8;cursor:not-allowed;transform:none;}
+.btn-gray{background:white;color:var(--navy);border:1.5px solid var(--brd);}
+.btn-gray:hover{border-color:var(--red);color:var(--red);}
+.btn-green{background:var(--green);color:white;}
+.btn-green:hover{background:#15803d;transform:translateY(-1px);}
+
+/* ONAY KUTUSU */
+.onay-kutu{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#fef2f2;border-radius:12px;border:1.5px solid #fecaca;margin-bottom:16px;cursor:pointer;}
+.onay-kutu input{width:18px;height:18px;cursor:pointer;flex-shrink:0;margin-top:1px;accent-color:var(--red);}
+.onay-kutu label{font-size:13px;font-weight:700;color:#991b1b;cursor:pointer;line-height:1.5;}
+
+/* İLERLEME */
+.ilerleme-wrap{background:#f1f5f9;border-radius:8px;height:8px;overflow:hidden;margin:12px 0;}
+.ilerleme-bar{height:100%;background:linear-gradient(90deg,var(--red),#ef4444);border-radius:8px;width:0%;transition:width .4s ease;}
+
+/* SONUÇ */
+.sonuc{background:linear-gradient(135deg,#f0fdf4,white);border:1.5px solid #bbf7d0;border-radius:14px;padding:24px;text-align:center;display:none;}
+.sonuc.goster{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sonuc-ikon{font-size:44px;margin-bottom:12px;}
+.sonuc h3{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--green);letter-spacing:1px;}
+.sonuc p{font-size:14px;color:#555;margin-top:6px;}
+
+/* ÖZET TABLO */
+.ozet{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;}
+.oz-krt{background:white;border-radius:10px;padding:12px;text-align:center;border:1px solid var(--brd);}
+.oz-sayi{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;}
+.oz-lbl{font-size:11px;color:#888;font-weight:700;margin-top:2px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--navy);color:white;padding:13px 22px;border-radius:12px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+@media(max-width:580px){
+  main{padding:16px 12px 60px;}
+  .ozet{grid-template-columns:1fr 1fr;}
+  .card{padding:16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hl">
+    <a href="dashboard.html" class="bk"><i class="fas fa-arrow-left"></i></a>
+    <div class="lw"><img src="orca.jpg" alt="Orca"></div>
+    <div class="pt"><h1>VERİ SIFIRLAMA</h1><span>Orca Swim Club</span></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- UYARI -->
+  <div class="uyari-banner">
+    <div class="uyari-ust">
+      <div class="uyari-ikon"><i class="fas fa-exclamation-triangle"></i></div>
+      <div>
+        <div class="uyari-baslik">⚠️ Dikkat: Bu işlem geri alınamaz</div>
+        <div class="uyari-alt">Tarayıcıda kayıtlı tüm demo veriler silinecek</div>
+      </div>
+    </div>
+    <div class="uyari-text">
+      Bu sayfa yalnızca <strong>tarayıcı önbelleğini (localStorage)</strong> temizler.
+      Veritabanına zaten kaydedilmiş veriler <strong>etkilenmez</strong>.
+      Silinen demo kayıtları geri getirilemez — devam etmeden önce emin olun.
+    </div>
+  </div>
+
+  <!-- MEVCUT VERİLER -->
+  <div class="card">
+    <div class="card-header">
+      <div class="ch-ikon turuncu"><i class="fas fa-database"></i></div>
+      <div><h2>Tarayıcıda Kayıtlı Veriler</h2><p>Silinecek içeriklerin listesi</p></div>
+      <button class="btn btn-gray" style="margin-left:auto;font-size:12px;padding:7px 12px;border-radius:8px;" onclick="taramaYap()">
+        <i class="fas fa-sync-alt"></i> Yenile
+      </button>
+    </div>
+    <div class="key-liste" id="key-liste">
+      <div style="text-align:center;padding:20px;color:#94a3b8;font-size:13px;">
+        <i class="fas fa-spinner fa-spin"></i> Taranıyor...
+      </div>
+    </div>
+    <div id="ozet-bant" style="display:none;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px solid var(--brd);font-size:13px;color:#555;display:flex;gap:20px;flex-wrap:wrap;">
+      <span><strong id="dolu-say" style="color:var(--red);">0</strong> dolu kayıt</span>
+      <span><strong id="bos-say" style="color:#94a3b8;">0</strong> boş</span>
+      <span><strong id="toplam-boyut" style="color:var(--navy);">0</strong> KB toplam</span>
+    </div>
+  </div>
+
+  <!-- SIFIRLAMA SEÇENEKLERİ -->
+  <div class="card" id="kart-secenekler">
+    <div class="card-header">
+      <div class="ch-ikon kirmizi"><i class="fas fa-trash-alt"></i></div>
+      <div><h2>Sıfırlama Seçeneği</h2><p>Ne silmek istediğinizi seçin</p></div>
+    </div>
+
+    <!-- Seçenek 1: Sadece demo sporcular -->
+    <div style="border:1.5px solid var(--brd);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all .2s;" id="opt1" onclick="secenekSec(1)">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;flex-shrink:0;" id="opt1-radio">
+          <div style="width:10px;height:10px;border-radius:50%;background:transparent;" id="opt1-dot"></div>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:14px;color:var(--navy);">Yalnızca Sporcu Listelerini Sil</div>
+          <div style="font-size:12px;color:#888;margin-top:2px;">Antrenörler, gruplar, havuzlar korunur — sadece sporcu kayıtları temizlenir</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;margin-left:32px;display:flex;flex-wrap:wrap;gap:6px;" id="opt1-tags">
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_sporcular_finans</span>
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_kayitli_sporcular</span>
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_odeme_veri</span>
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_performanslar</span>
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_yoklama</span>
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_giderler</span>
+        <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">orca_planlar</span>
+        <span style="background:#fff7ed;color:var(--amber);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">+ sporcu özel verileri</span>
+      </div>
+    </div>
+
+    <!-- Seçenek 2: Tüm veriler -->
+    <div style="border:1.5px solid var(--brd);border-radius:12px;padding:16px;margin-bottom:20px;cursor:pointer;transition:all .2s;" id="opt2" onclick="secenekSec(2)">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;flex-shrink:0;" id="opt2-radio">
+          <div style="width:10px;height:10px;border-radius:50%;background:transparent;" id="opt2-dot"></div>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:14px;color:var(--navy);">Tüm Verileri Sil <span style="background:#fef2f2;color:var(--red);border-radius:20px;padding:2px 8px;font-size:11px;">Fabrika Sıfırlama</span></div>
+          <div style="font-size:12px;color:#888;margin-top:2px;">Sporcular, antrenörler, gruplar, havuzlar dahil tüm önbellek silinir</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;margin-left:32px;font-size:12px;color:#94a3b8;">
+        Tüm orca_* key'leri + sporcu bazlı dinamik veriler (olcum, beslenme, dosya, ozel)
+      </div>
+    </div>
+
+    <!-- Onay kutusu -->
+    <div class="onay-kutu" onclick="document.getElementById('onay-cb').click()">
+      <input type="checkbox" id="onay-cb" onclick="event.stopPropagation(); onayGuncelle()">
+      <label for="onay-cb">Bu işlemin <strong>geri alınamaz</strong> olduğunu anlıyorum. Tarayıcıdaki demo veriler kalıcı olarak silinecek.</label>
+    </div>
+
+    <div class="ilerleme-wrap" id="ilerleme-wrap" style="display:none;">
+      <div class="ilerleme-bar" id="ilerleme-bar"></div>
+    </div>
+
+    <button class="btn btn-red" id="btn-sifirla" disabled onclick="sifirlaBaslat()">
+      <i class="fas fa-trash-alt"></i>
+      <span id="btn-sifirla-text">Seçenek ve Onay Kutusu Gerekli</span>
+    </button>
+  </div>
+
+  <!-- SONUÇ -->
+  <div class="sonuc" id="sonuc-panel">
+    <div class="sonuc-ikon">✅</div>
+    <h3>Temizlik Tamamlandı!</h3>
+    <p id="sonuc-text">Seçilen veriler başarıyla silindi.</p>
+    <div class="ozet" id="sonuc-ozet"></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;">
+      <a href="dashboard.html" class="btn btn-green"><i class="fas fa-home"></i> Ana Sayfaya Dön</a>
+      <button class="btn btn-gray" onclick="sayfayiYenile()"><i class="fas fa-redo"></i> Sayfayı Yenile</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle" style="color:#4ade80;"></i>
+  <span id="tmsg"></span>
+</div>
+
+<script>
+// ===== TÜM ORCA KEY'LERİ =====
+var SABIT_KEYLER = [
+  'orca_antrenorler',
+  'orca_gruplar',
+  'orca_havuzlar',
+  'orca_sporcular_finans',
+  'orca_kayitli_sporcular',
+  'orca_odeme_veri',
+  'orca_performanslar',
+  'orca_yoklama',
+  'orca_giderler',
+  'orca_planlar'
+];
+
+// Yalnızca sporcu verisi (Seçenek 1)
+var SPORCU_KEYLER = [
+  'orca_sporcular_finans',
+  'orca_kayitli_sporcular',
+  'orca_odeme_veri',
+  'orca_performanslar',
+  'orca_yoklama',
+  'orca_giderler',
+  'orca_planlar'
+];
+
+var seciliOpt = 0;
+var onayVerildi = false;
+
+// ===== BAŞLANGIÇ =====
+(function(){ taramaYap(); secenekSec(1); })();
+
+// ===== TARAMA =====
+function taramaYap(){
+  var liste = document.getElementById('key-liste');
+  liste.innerHTML = '';
+
+  // localStorage'daki tüm orca_* key'leri bul
+  var bulunan = [];
+  for(var i=0; i<localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.startsWith('orca_')) bulunan.push(k);
+  }
+
+  // Sabit listede olmayanları da ekle (dinamik: orca_olcum_12 vb.)
+  var tumKeyler = SABIT_KEYLER.slice();
+  bulunan.forEach(function(k){
+    if(tumKeyler.indexOf(k)===-1) tumKeyler.push(k);
+  });
+
+  var doluSay=0, bosSay=0, toplamBoyut=0;
+
+  tumKeyler.sort().forEach(function(k){
+    var val = localStorage.getItem(k);
+    var dolu = val !== null && val !== '[]' && val !== '{}' && val !== 'null';
+    var boyut = val ? new Blob([val]).size : 0;
+    if(dolu){ doluSay++; toplamBoyut+=boyut; } else bosSay++;
+
+    var satirBoyut = boyut > 1024 ? (boyut/1024).toFixed(1)+' KB' : boyut+' B';
+    var isDinamik = !SABIT_KEYLER.includes(k);
+
+    var item = document.createElement('div');
+    item.className = 'key-item' + (dolu?'':' bos');
+    item.id = 'ki-'+k.replace(/[^a-z0-9]/gi,'_');
+    item.innerHTML =
+      '<div class="ki-sol">'
+        +'<div class="ki-durum '+(dolu?'ki-dolu':'ki-bos')+'">'
+          +'<i class="fas '+(dolu?'fa-circle':'fa-circle-o')+'" style="font-size:8px;"></i>'
+        +'</div>'
+        +'<div>'
+          +'<div class="ki-key">'+k+(isDinamik?' <span style="font-size:10px;color:#94a3b8;">(dinamik)</span>':'')+'</div>'
+          +'<div class="ki-boyut">'+(dolu ? satirBoyut : 'Boş') +'</div>'
+        +'</div>'
+      +'</div>'
+      +'<span style="font-size:11px;font-weight:700;color:'+(dolu?'var(--red)':'#cbd5e1')+';background:'+(dolu?'#fef2f2':'#f1f5f9')+';padding:3px 9px;border-radius:20px;">'+(dolu?'Dolu':'Boş')+'</span>';
+    liste.appendChild(item);
+  });
+
+  // Dinamik key'ler (orca_olcum_X, orca_beslenme_X vb.)
+  var dinamikPrefixler = ['orca_olcum_','orca_beslenme_','orca_dosya_','orca_ozel_'];
+  var dinamikSay = 0;
+  bulunan.forEach(function(k){
+    var isDyn = dinamikPrefixler.some(function(p){ return k.startsWith(p) && k.length > p.length; });
+    if(isDyn) dinamikSay++;
+  });
+
+  if(dinamikSay > 0){
+    var info = document.createElement('div');
+    info.style.cssText='padding:10px 14px;background:#fffbeb;border-radius:10px;border:1px solid #fde68a;font-size:12px;color:#92400e;font-weight:700;margin-top:4px;';
+    info.innerHTML='<i class="fas fa-info-circle"></i> '+dinamikSay+' adet dinamik sporcu verisi (olcum/beslenme/dosya/ozel) daha bulundu';
+    liste.appendChild(info);
+    doluSay += dinamikSay;
+  }
+
+  document.getElementById('dolu-say').textContent = doluSay;
+  document.getElementById('bos-say').textContent  = bosSay;
+  document.getElementById('toplam-boyut').textContent = (toplamBoyut/1024).toFixed(1);
+  document.getElementById('ozet-bant').style.display = 'flex';
+}
+
+// ===== SEÇENEK =====
+function secenekSec(n){
+  seciliOpt = n;
+  [1,2].forEach(function(i){
+    var radio = document.getElementById('opt'+i+'-radio');
+    var dot   = document.getElementById('opt'+i+'-dot');
+    var div   = document.getElementById('opt'+i);
+    if(i===n){
+      radio.style.borderColor='var(--red)';
+      dot.style.background='var(--red)';
+      div.style.borderColor='#fca5a5';
+      div.style.background='#fff5f5';
+    } else {
+      radio.style.borderColor='var(--brd)';
+      dot.style.background='transparent';
+      div.style.borderColor='var(--brd)';
+      div.style.background='white';
+    }
+  });
+  onayGuncelle();
+}
+
+function onayGuncelle(){
+  onayVerildi = document.getElementById('onay-cb').checked;
+  var btn = document.getElementById('btn-sifirla');
+  var txt = document.getElementById('btn-sifirla-text');
+  if(seciliOpt && onayVerildi){
+    btn.disabled = false;
+    txt.textContent = seciliOpt===1 ? 'Sporcu Verilerini Sil' : 'Tüm Verileri Sil (Fabrika Sıfırlama)';
+    btn.style.background = 'var(--red)';
+  } else {
+    btn.disabled = true;
+    btn.style.background = '#94a3b8';
+    txt.textContent = !seciliOpt ? 'Seçenek Belirleyin' : 'Onay Kutusunu İşaretleyin';
+  }
+}
+
+// ===== SIFIRLAMA =====
+function sifirlaBaslat(){
+  if(!seciliOpt || !onayVerildi) return;
+
+  var btn = document.getElementById('btn-sifirla');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Temizleniyor...';
+
+  document.getElementById('ilerleme-wrap').style.display='block';
+  var bar = document.getElementById('ilerleme-bar');
+
+  // Silinecek key'leri belirle
+  var silinecekler = [];
+
+  if(seciliOpt === 1){
+    // Sporcu key'leri
+    silinecekler = SPORCU_KEYLER.slice();
+  } else {
+    // Tüm orca_* key'leri
+    silinecekler = SABIT_KEYLER.slice();
+  }
+
+  // Dinamik key'leri her iki seçenekte de bul
+  var dinamikPrefixler = ['orca_olcum_','orca_beslenme_','orca_dosya_','orca_ozel_'];
+  for(var i=0; i<localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && dinamikPrefixler.some(function(p){ return k.startsWith(p); })){
+      silinecekler.push(k);
+    }
+  }
+
+  // Animasyonlu silme
+  var toplam = silinecekler.length;
+  var silinen = 0;
+  var hatalar = 0;
+
+  function sirasilaSil(idx){
+    if(idx >= silinecekler.length){
+      tamamlandi(silinen, hatalar, toplam);
+      return;
+    }
+    var key = silinecekler[idx];
+    try {
+      localStorage.removeItem(key);
+      // UI güncelle
+      var elId = 'ki-'+key.replace(/[^a-z0-9]/gi,'_');
+      var el = document.getElementById(elId);
+      if(el){ el.className='key-item temizlendi'; el.querySelector('.ki-durum').className='ki-durum ki-ok'; el.querySelector('.ki-durum').innerHTML='<i class="fas fa-check" style="font-size:9px;"></i>'; }
+      silinen++;
+    } catch(e){ hatalar++; }
+    var pct = Math.round((idx+1)/silinecekler.length*100);
+    bar.style.width = pct+'%';
+    setTimeout(function(){ sirasilaSil(idx+1); }, 40);
+  }
+
+  sirasilaSil(0);
+}
+
+function tamamlandi(silinen, hatalar, toplam){
+  // Sonuç paneli
+  var panel = document.getElementById('sonuc-panel');
+  document.getElementById('kart-secenekler').style.display='none';
+  panel.classList.add('goster');
+  panel.style.display='block';
+
+  document.getElementById('sonuc-text').textContent =
+    silinen+' kayıt silindi'+(hatalar?' ('+hatalar+' hata)':'')+'. Artık kendi verilerinizi girebilirsiniz.';
+
+  document.getElementById('sonuc-ozet').innerHTML =
+    '<div class="oz-krt"><div class="oz-sayi" style="color:var(--green);">'+silinen+'</div><div class="oz-lbl">Silinen</div></div>'
+    +'<div class="oz-krt"><div class="oz-sayi" style="color:var(--red);">'+hatalar+'</div><div class="oz-lbl">Hata</div></div>'
+    +'<div class="oz-krt"><div class="oz-sayi" style="color:var(--navy);">'+toplam+'</div><div class="oz-lbl">Toplam</div></div>';
+
+  showToast('Temizlik tamamlandı — '+silinen+' kayıt silindi');
+  taramaYap();
+}
+
+function sayfayiYenile(){ location.reload(); }
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3500);
+}
+</script>
+</body>
+</html>

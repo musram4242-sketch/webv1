@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sporcu Arama - Orca Swim Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --red: #D01C2A; --red-dark: #a01520;
+            --navy: #0D1B2A; --navy-light: #1a2d44;
+            --white: #fff; --gray: #f0f2f5; --gray-mid: #c8cdd4;
+            --text: #1a1a2e; --border: #e5e9f0;
+            --card-shadow: 0 4px 20px rgba(13,27,42,0.10);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Nunito',sans-serif; background:var(--gray); color:var(--text); min-height:100vh; }
+
+        /* HEADER */
+        header {
+            background:var(--navy); padding:0 24px;
+            display:flex; align-items:center; justify-content:space-between;
+            height:70px; position:sticky; top:0; z-index:100;
+            box-shadow:0 2px 16px rgba(0,0,0,0.25);
+        }
+        .header-left { display:flex; align-items:center; gap:14px; }
+        .back-btn {
+            background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+            color:white; width:38px; height:38px; border-radius:10px;
+            display:flex; align-items:center; justify-content:center;
+            cursor:pointer; text-decoration:none; font-size:15px; transition:all 0.2s; flex-shrink:0;
+        }
+        .back-btn:hover { background:var(--red); border-color:var(--red); }
+        .logo-wrap { width:44px; height:44px; border-radius:50%; overflow:hidden; background:white; display:flex; align-items:center; justify-content:center; border:2px solid var(--red); flex-shrink:0; }
+        .logo-wrap img { width:100%; height:100%; object-fit:cover; }
+        .page-title h1 { font-family:'Bebas Neue',sans-serif; font-size:20px; color:white; letter-spacing:1.5px; line-height:1; }
+        .page-title span { font-size:11px; color:var(--gray-mid); letter-spacing:1px; }
+        .user-avatar { width:38px; height:38px; background:var(--red); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:15px; }
+
+        /* TABS */
+        .tabs-wrapper { background:var(--navy); padding:0 24px; display:flex; gap:4px; border-top:1px solid rgba(255,255,255,0.07); overflow-x:auto; }
+        .tabs-wrapper::-webkit-scrollbar { display:none; }
+        .tab-btn { background:transparent; border:none; color:rgba(255,255,255,0.45); padding:14px 20px; font-family:'Nunito',sans-serif; font-weight:700; font-size:13px; cursor:pointer; border-bottom:3px solid transparent; transition:all 0.2s; display:flex; align-items:center; gap:8px; white-space:nowrap; flex-shrink:0; }
+        .tab-btn:hover { color:rgba(255,255,255,0.8); }
+        .tab-btn.active { color:white; border-bottom-color:var(--red); }
+
+        main { max-width:960px; margin:0 auto; padding:28px 20px 60px; }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; animation:fadeIn 0.25s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+        /* CARD */
+        .card { background:white; border-radius:16px; padding:24px; box-shadow:var(--card-shadow); margin-bottom:20px; border:1px solid var(--border); }
+        .card-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+        .card-header-icon { width:42px; height:42px; background:#fef2f2; color:var(--red); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+        .card-header h2 { font-size:17px; font-weight:800; color:var(--navy); }
+        .card-header p { font-size:12px; color:#888; margin-top:2px; }
+
+        /* SEARCH BOX */
+        .search-wrap { position:relative; margin-bottom:20px; }
+        .search-wrap input {
+            width:100%; border:2px solid var(--border); border-radius:12px;
+            padding:14px 48px 14px 18px; font-family:'Nunito',sans-serif;
+            font-size:15px; font-weight:700; color:var(--text);
+            background:white; outline:none; transition:border-color 0.2s;
+        }
+        .search-wrap input:focus { border-color:var(--red); }
+        .search-wrap .search-icon { position:absolute; right:16px; top:50%; transform:translateY(-50%); color:#aaa; font-size:16px; pointer-events:none; }
+        .search-wrap input:focus + .search-icon { color:var(--red); }
+
+        /* SPORCU KART */
+        .sporcu-list { display:flex; flex-direction:column; gap:10px; }
+
+        .sporcu-kart {
+            background:white; border:1.5px solid var(--border); border-radius:14px;
+            overflow:hidden; transition:all 0.2s; cursor:pointer;
+        }
+        .sporcu-kart:hover { border-color:rgba(208,28,42,0.3); box-shadow:0 4px 16px rgba(208,28,42,0.08); }
+        .sporcu-kart.acik { border-color:var(--red); }
+
+        .sporcu-kart-header {
+            display:flex; align-items:center; gap:14px; padding:14px 16px;
+        }
+
+        .sporcu-avatar {
+            width:46px; height:46px; border-radius:12px;
+            background:linear-gradient(135deg, var(--navy), var(--navy-light));
+            color:white; display:flex; align-items:center; justify-content:center;
+            font-weight:900; font-size:16px; flex-shrink:0; letter-spacing:0.5px;
+        }
+        .sporcu-avatar.kirmizi { background:linear-gradient(135deg,var(--red),var(--red-dark)); }
+        .sporcu-avatar.teal { background:linear-gradient(135deg,#0d9488,#0f766e); }
+        .sporcu-avatar.purple { background:linear-gradient(135deg,#7c3aed,#5b21b6); }
+        .sporcu-avatar.orange { background:linear-gradient(135deg,#ea580c,#c2410c); }
+
+        .sporcu-bilgi { flex:1; min-width:0; }
+        .sporcu-ad { font-size:15px; font-weight:800; color:var(--navy); }
+        .sporcu-meta { font-size:12px; color:#888; margin-top:2px; display:flex; flex-wrap:wrap; gap:8px; }
+        .sporcu-meta span { display:flex; align-items:center; gap:4px; }
+
+        .sporcu-aksiyonlar { display:flex; align-items:center; gap:8px; }
+
+        .bilgi-btn {
+            width:34px; height:34px; border-radius:8px;
+            background:var(--navy); color:white;
+            display:flex; align-items:center; justify-content:center;
+            text-decoration:none; font-size:14px; transition:all 0.2s;
+            flex-shrink:0;
+        }
+        .bilgi-btn:hover { background:var(--red); transform:translateX(2px); }
+
+        .toggle-perf-btn {
+            width:34px; height:34px; border-radius:8px;
+            background:#fef2f2; color:var(--red); border:none; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            font-size:14px; transition:all 0.2s; flex-shrink:0;
+        }
+        .toggle-perf-btn:hover { background:var(--red); color:white; }
+        .sporcu-kart.acik .toggle-perf-btn { background:var(--red); color:white; }
+
+        /* PERFORMANS PANELI */
+        .perf-panel {
+            display:none; border-top:1px solid var(--border);
+            background:#fafbfc; padding:16px;
+            animation:slideDown 0.2s ease;
+        }
+        @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+        .sporcu-kart.acik .perf-panel { display:block; }
+
+        .perf-panel-title { font-size:12px; font-weight:800; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+
+        .perf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+
+        .perf-item {
+            background:white; border:1px solid var(--border); border-radius:10px;
+            padding:10px 14px; display:flex; flex-direction:column; gap:2px;
+        }
+        .perf-item-stil { font-size:11px; font-weight:700; color:#888; text-transform:uppercase; display:flex; align-items:center; gap:6px; }
+        .perf-item-mesafe { font-size:12px; color:#555; font-weight:600; }
+        .perf-item-derece { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--red); letter-spacing:1px; }
+        .perf-item-tarih { font-size:11px; color:#aaa; }
+
+        .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; }
+        .badge-blue { background:#eff6ff; color:#2563eb; }
+        .badge-green { background:#f0fdf4; color:#16a34a; }
+        .badge-purple { background:#faf5ff; color:#7c3aed; }
+        .badge-orange { background:#fff7ed; color:#ea580c; }
+        .badge-teal { background:#f0fdfa; color:#0d9488; }
+
+        .no-perf { text-align:center; padding:20px; color:#aaa; font-size:13px; }
+        .no-perf i { font-size:28px; display:block; margin-bottom:8px; color:#ddd; }
+
+        /* DOĞUM YILI TAB */
+        .dogum-arama-row { display:flex; gap:12px; margin-bottom:20px; align-items:flex-end; flex-wrap:nowrap; }
+        .dogum-arama-row .form-group { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+        .dogum-arama-row .btn { flex-shrink:0; white-space:nowrap; height:46px; align-self:flex-end; }
+        label { font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.5px; }
+        .dogum-arama-row input {
+            border:1.5px solid var(--border); border-radius:10px; padding:11px 14px;
+            font-family:'Nunito',sans-serif; font-size:14px; font-weight:600;
+            color:var(--text); background:#fafbfc; transition:border-color 0.2s; outline:none;
+            width:100%;
+        }
+        .dogum-arama-row input:focus { border-color:var(--red); background:white; }
+
+        .btn { border:none; border-radius:10px; padding:12px 20px; font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all 0.2s; }
+        .btn-primary { background:var(--red); color:white; }
+        .btn-primary:hover { background:var(--red-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(208,28,42,0.3); }
+        .btn-secondary { background:var(--navy); color:white; }
+        .btn-secondary:hover { background:var(--navy-light); transform:translateY(-1px); }
+        .btn-outline { background:white; color:var(--navy); border:1.5px solid var(--border); }
+        .btn-outline:hover { border-color:var(--red); color:var(--red); }
+        .btn-sm { padding:8px 14px; font-size:12px; border-radius:8px; }
+
+        /* DOĞUM YILI TABLOSU */
+        .table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        thead { background:var(--navy); color:white; }
+        thead th { padding:12px 14px; text-align:left; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap; }
+        tbody tr { border-bottom:1px solid var(--border); transition:background 0.15s; }
+        tbody tr:hover { background:#fef8f8; }
+        tbody tr:last-child { border-bottom:none; }
+        tbody td { padding:12px 14px; font-weight:600; }
+
+        .rapor-btns { display:flex; gap:6px; flex-wrap:wrap; }
+
+        /* RAPOR FORMAT MODAL */
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center; }
+        .modal-overlay.acik { display:flex; }
+        .modal { background:white; border-radius:20px; padding:28px; width:90%; max-width:380px; box-shadow:0 20px 60px rgba(0,0,0,0.2); animation:popIn 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes popIn { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+        .modal h3 { font-size:18px; font-weight:900; color:var(--navy); margin-bottom:4px; }
+        .modal p { font-size:13px; color:#888; margin-bottom:20px; }
+        .modal-btns { display:flex; flex-direction:column; gap:10px; }
+        .modal-btn {
+            border:none; border-radius:12px; padding:14px 20px; font-family:'Nunito',sans-serif;
+            font-weight:800; font-size:14px; cursor:pointer;
+            display:flex; align-items:center; gap:12px; transition:all 0.2s;
+        }
+        .modal-btn:hover { transform:translateX(4px); }
+        .modal-btn-pdf { background:#fef2f2; color:#dc2626; }
+        .modal-btn-word { background:#eff6ff; color:#2563eb; }
+        .modal-btn-excel { background:#f0fdf4; color:#16a34a; }
+        .modal-btn i { font-size:20px; }
+        .modal-close { background:none; border:none; color:#999; font-size:14px; cursor:pointer; margin-top:16px; width:100%; font-family:'Nunito',sans-serif; font-weight:700; }
+        .modal-close:hover { color:var(--red); }
+
+        /* EMPTY */
+        .empty-state { text-align:center; padding:40px 20px; color:#aaa; }
+        .empty-state i { font-size:44px; margin-bottom:12px; color:#ddd; display:block; }
+        .empty-state p { font-size:15px; font-weight:700; }
+
+        /* SONUC SAYISI */
+        .sonuc-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+        .sonuc-sayi { font-size:13px; font-weight:700; color:#888; }
+        .sonuc-sayi span { color:var(--red); font-size:16px; }
+
+        /* TOAST */
+        .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(120px); background:var(--navy); color:white; padding:14px 24px; border-radius:12px; font-weight:700; font-size:14px; display:flex; align-items:center; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,0.2); z-index:9999; transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); white-space:nowrap; }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+
+        @media (max-width:600px) {
+            header { padding:0 12px; height:60px; }
+            .page-title h1 { font-size:16px; }
+            .page-title span { display:none; }
+            main { padding:16px 12px 50px; }
+            .card { padding:16px; }
+            .tab-btn { padding:12px 14px; font-size:12px; }
+            .tab-btn i { display:none; }
+            .dogum-arama-row { flex-direction:row; align-items:flex-end; gap:10px; }
+            .dogum-arama-row .btn { padding:11px 16px; font-size:13px; }
+            .perf-grid { grid-template-columns:1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <div class="logo-wrap"><img src="orca.jpg" alt="Orca"></div>
+        <div class="page-title">
+            <h1>SPORCU ARAMA</h1>
+            <span>Orca Swim Club</span>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+        <div class="user-avatar">A</div>
+    </div>
+</header>
+
+<div class="tabs-wrapper">
+    <button class="tab-btn active" onclick="switchTab('ada', this)">
+        <i class="fas fa-user-search"></i> Ada / Soyada Göre
+    </button>
+    <button class="tab-btn" onclick="switchTab('dogum', this)">
+        <i class="fas fa-birthday-cake"></i> Doğum Yılına Göre
+    </button>
+</div>
+
+<main>
+
+    <!-- TAB 1: ADA/SOYADA GÖRE -->
+    <div id="tab-ada" class="tab-content active">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon"><i class="fas fa-search"></i></div>
+                <div><h2>Ada / Soyada Göre Arama</h2><p>Yazdıkça anlık filtreleme yapılır</p></div>
+            </div>
+
+            <div class="search-wrap">
+                <input type="text" id="ada-ara" placeholder="Sporcu adı veya soyadı yazın..." oninput="adaFiltrele()" autocomplete="off">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <div class="sonuc-bar">
+                <div class="sonuc-sayi" id="ada-sonuc-sayi">Tüm sporcular listeleniyor</div>
+            </div>
+
+            <div class="sporcu-list" id="ada-liste"></div>
+        </div>
+    </div>
+
+    <!-- TAB 2: DOĞUM YILINA GÖRE -->
+    <div id="tab-dogum" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon"><i class="fas fa-birthday-cake"></i></div>
+                <div><h2>Doğum Yılına Göre Arama</h2><p>Seçilen yıldaki tüm sporcuları listele ve rapor al</p></div>
+            </div>
+
+            <div class="dogum-arama-row">
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Doğum Yılı</label>
+                    <input type="number" id="dogum-yili" placeholder="Örn: 2008" min="1990" max="2020" inputmode="numeric">
+                </div>
+                <button class="btn btn-primary" onclick="dogumAra()">
+                    <i class="fas fa-search"></i> Ara
+                </button>
+            </div>
+
+            <div id="dogum-sonuc-wrap" style="display:none;">
+                <div class="sonuc-bar">
+                    <div class="sonuc-sayi" id="dogum-sonuc-sayi"></div>
+                    <button class="btn btn-secondary btn-sm" onclick="modalAc()">
+                        <i class="fas fa-download"></i> Rapor İndir
+                    </button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Sporcu</th>
+                                <th>D.Yılı</th>
+                                <th>Grup</th>
+                                <th>Serbest</th>
+                                <th>Sırtüstü</th>
+                                <th>Kurbağ.</th>
+                                <th>Kelebek</th>
+                                <th>Karışık</th>
+                                <th>Profil</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dogum-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="dogum-empty" class="empty-state">
+                <i class="fas fa-birthday-cake"></i>
+                <p>Doğum yılı girerek arama yapın</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- RAPOR FORMAT MODAL -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h3><i class="fas fa-download" style="color:var(--red);margin-right:8px;"></i>Rapor İndir</h3>
+        <p id="modal-aciklama">Doğum yılı raporu için format seçin</p>
+        <div class="modal-btns">
+            <button class="modal-btn modal-btn-pdf" onclick="raporIndir('pdf')">
+                <i class="fas fa-file-pdf"></i>
+                <div><div style="font-size:15px;">PDF Olarak İndir</div><div style="font-size:11px;font-weight:600;opacity:0.7;">Adobe PDF formatı</div></div>
+            </button>
+            <button class="modal-btn modal-btn-word" onclick="raporIndir('word')">
+                <i class="fas fa-file-word"></i>
+                <div><div style="font-size:15px;">Word Olarak İndir</div><div style="font-size:11px;font-weight:600;opacity:0.7;">Microsoft Word (.docx)</div></div>
+            </button>
+            <button class="modal-btn modal-btn-excel" onclick="raporIndir('excel')">
+                <i class="fas fa-file-excel"></i>
+                <div><div style="font-size:15px;">Excel Olarak İndir</div><div style="font-size:11px;font-weight:600;opacity:0.7;">Microsoft Excel (.xlsx)</div></div>
+            </button>
+        </div>
+        <button class="modal-close" onclick="modalKapat()"><i class="fas fa-times"></i> Kapat</button>
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle" style="color:#4ade80;"></i>
+    <span id="toast-msg">İşlem tamamlandı</span>
+</div>
+
+<script>
+// ─── VERİ (localStorage'dan yüklenir) ───
+var sporcular = (function(){
+    var ks = JSON.parse(localStorage.getItem('orca_kayitli_sporcular') || '[]');
+    var fs = JSON.parse(localStorage.getItem('orca_sporcular_finans') || '[]');
+    var kaynak = ks.length ? ks : fs;
+    return kaynak.map(function(s, i){
+        return { id: s.id || (i+1), ad: s.ad, dogum: s.dogum || (s.dogum_tarihi ? new Date(s.dogum_tarihi).getFullYear() : 0), grup: s.grupAd || '', renk: '' };
+    });
+})();
+
+// Demo performans verisi
+var performansVerisi = [
+    { sporcu_id:1, stil:'serbest',    mesafe:100, havuz:50, dereceStr:'0:56.80', totalMs:56800, tarih:'2025-02-15' },
+    { sporcu_id:1, stil:'serbest',    mesafe:100, havuz:50, dereceStr:'0:57.20', totalMs:57200, tarih:'2025-02-10' },
+    { sporcu_id:1, stil:'kurbagalama',mesafe:50,  havuz:25, dereceStr:'0:35.60', totalMs:35600, tarih:'2025-02-19' },
+    { sporcu_id:1, stil:'kelebek',    mesafe:50,  havuz:50, dereceStr:'0:33.10', totalMs:33100, tarih:'2025-01-20' },
+    { sporcu_id:2, stil:'serbest',    mesafe:100, havuz:50, dereceStr:'0:57.45', totalMs:57450, tarih:'2025-02-18' },
+    { sporcu_id:2, stil:'sirtüstü',  mesafe:50,  havuz:50, dereceStr:'0:34.20', totalMs:34200, tarih:'2025-02-12' },
+    { sporcu_id:3, stil:'serbest',    mesafe:100, havuz:50, dereceStr:'0:58.34', totalMs:58340, tarih:'2025-02-21' },
+    { sporcu_id:3, stil:'karisik',    mesafe:200, havuz:50, dereceStr:'2:28.50', totalMs:148500,tarih:'2025-02-05' },
+    { sporcu_id:4, stil:'kelebek',    mesafe:50,  havuz:50, dereceStr:'0:31.20', totalMs:31200, tarih:'2025-02-21' },
+    { sporcu_id:4, stil:'serbest',    mesafe:100, havuz:50, dereceStr:'1:02.10', totalMs:62100, tarih:'2025-02-20' },
+    { sporcu_id:5, stil:'sirtüstü',  mesafe:50,  havuz:25, dereceStr:'0:38.90', totalMs:38900, tarih:'2025-02-17' },
+    { sporcu_id:6, stil:'serbest',    mesafe:50,  havuz:50, dereceStr:'0:24.80', totalMs:24800, tarih:'2025-02-10' },
+    { sporcu_id:8, stil:'serbest',    mesafe:100, havuz:50, dereceStr:'0:59.10', totalMs:59100, tarih:'2025-02-14' },
+    { sporcu_id:9, stil:'kelebek',    mesafe:50,  havuz:50, dereceStr:'0:32.40', totalMs:32400, tarih:'2025-02-16' },
+    { sporcu_id:10,stil:'serbest',    mesafe:200, havuz:50, dereceStr:'2:05.30', totalMs:125300,tarih:'2025-02-11' },
+    { sporcu_id:11,stil:'sirtüstü',  mesafe:100, havuz:50, dereceStr:'1:18.60', totalMs:78600, tarih:'2025-02-08' },
+    { sporcu_id:12,stil:'serbest',    mesafe:50,  havuz:25, dereceStr:'0:28.50', totalMs:28500, tarih:'2025-02-13' },
+];
+
+var stilAd = { serbest:'Serbest', 'sirtüstü':'Sırtüstü', kurbagalama:'Kurbağalama', kelebek:'Kelebek', karisik:'Karışık' };
+var stilIkon = { serbest:'🏊', 'sirtüstü':'🔄', kurbagalama:'🐸', kelebek:'🦋', karisik:'🔀' };
+var stilBadge = { serbest:'badge-blue', 'sirtüstü':'badge-green', kurbagalama:'badge-orange', kelebek:'badge-purple', karisik:'badge-teal' };
+
+var aktifDogumYili = null;
+var dogumListesi = [];
+
+// ─── TAB GEÇİŞİ ───
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('tab-' + tabName).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ─── SPORCU AVATARI ───
+function initials(ad) {
+    return ad.split(' ').map(function(k) { return k[0]; }).join('').toUpperCase().slice(0,2);
+}
+
+// ─── EN İYİ PERFORMANS ───
+function enIyiPerf(sporcuId) {
+    var tumPerf = performansVerisi.filter(function(p) { return p.sporcu_id === sporcuId; });
+    // localStorage'dan gelen veriler
+    var kayitli = JSON.parse(localStorage.getItem('orca_performanslar') || '[]');
+    var sporcu = sporcular.find(function(s) { return s.id === sporcuId; });
+    if (sporcu) {
+        kayitli.filter(function(k) { return k.sporcu === sporcu.ad; }).forEach(function(k) {
+            tumPerf.push({ sporcu_id: sporcuId, stil: k.stil, mesafe: k.mesafe, havuz: k.havuz, dereceStr: k.dereceStr, totalMs: k.totalMs, tarih: k.tarih });
+        });
+    }
+
+    var stiller = ['serbest','sirtüstü','kurbagalama','kelebek','karisik'];
+    var sonuc = {};
+    stiller.forEach(function(s) {
+        var stPerf = tumPerf.filter(function(p) { return p.stil === s; });
+        if (stPerf.length > 0) {
+            stPerf.sort(function(a,b) { return a.totalMs - b.totalMs; });
+            sonuc[s] = stPerf[0];
+        }
+    });
+    return sonuc;
+}
+
+// ─── ADA GÖRE FİLTRELE ───
+function adaFiltrele() {
+    var q = document.getElementById('ada-ara').value.toLowerCase().trim();
+    var filtered = q.length === 0 ? sporcular : sporcular.filter(function(s) {
+        return s.ad.toLowerCase().indexOf(q) !== -1;
+    });
+    renderAdaListe(filtered, q);
+    var sayi = document.getElementById('ada-sonuc-sayi');
+    sayi.innerHTML = q.length === 0
+        ? 'Tüm sporcular listeleniyor'
+        : '<span>' + filtered.length + '</span> sporcu bulundu';
+}
+
+function renderAdaListe(liste, q) {
+    var container = document.getElementById('ada-liste');
+    if (liste.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-user-slash"></i><p>"' + q + '" için sonuç bulunamadı</p></div>';
+        return;
+    }
+
+    var html = '';
+    liste.forEach(function(s) {
+        var vurgulu = q ? s.ad.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi'), '<strong style="color:var(--red)">$1</strong>') : s.ad;
+        html += '<div class="sporcu-kart" id="kart-' + s.id + '">' +
+            '<div class="sporcu-kart-header">' +
+                '<div class="sporcu-avatar ' + s.renk + '">' + initials(s.ad) + '</div>' +
+                '<div class="sporcu-bilgi">' +
+                    '<div class="sporcu-ad">' + vurgulu + '</div>' +
+                    '<div class="sporcu-meta">' +
+                        '<span><i class="fas fa-birthday-cake"></i>' + s.dogum + '</span>' +
+                        '<span><i class="fas fa-layer-group"></i>' + s.grup + '</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="sporcu-aksiyonlar">' +
+                    '<button class="toggle-perf-btn" onclick="togglePerf(' + s.id + ')" title="En iyi performansları göster/gizle"><i class="fas fa-chart-line"></i></button>' +
+                    '<a href="sporcu-bilgi.html?id=' + s.id + '" class="bilgi-btn" title="Sporcu profiline git"><i class="fas fa-arrow-right"></i></a>' +
+                '</div>' +
+            '</div>' +
+            '<div class="perf-panel">' + renderPerfPanel(s.id) + '</div>' +
+            '</div>';
+    });
+    container.innerHTML = html;
+}
+
+function renderPerfPanel(sporcuId) {
+    var perfs = enIyiPerf(sporcuId);
+    var stiller = Object.keys(perfs);
+    if (stiller.length === 0) {
+        return '<div class="no-perf"><i class="fas fa-stopwatch"></i>Henüz performans kaydı yok</div>';
+    }
+    var html = '<div class="perf-panel-title"><i class="fas fa-trophy"></i> En İyi Performanslar</div><div class="perf-grid">';
+    stiller.forEach(function(s) {
+        var p = perfs[s];
+        var tarihStr = new Date(p.tarih).toLocaleDateString('tr-TR', { day:'numeric', month:'short', year:'numeric' });
+        html += '<div class="perf-item">' +
+            '<div class="perf-item-stil"><span class="badge ' + stilBadge[s] + '">' + stilIkon[s] + ' ' + stilAd[s] + '</span></div>' +
+            '<div class="perf-item-mesafe">' + p.mesafe + 'm · ' + p.havuz + 'm havuz</div>' +
+            '<div class="perf-item-derece">' + p.dereceStr + '</div>' +
+            '<div class="perf-item-tarih"><i class="fas fa-calendar-alt"></i> ' + tarihStr + '</div>' +
+            '</div>';
+    });
+    html += '</div>';
+    return html;
+}
+
+function togglePerf(id) {
+    var kart = document.getElementById('kart-' + id);
+    kart.classList.toggle('acik');
+}
+
+// ─── DOĞUM YILINA GÖRE ARA ───
+function dogumAra() {
+    var yil = parseInt(document.getElementById('dogum-yili').value);
+    if (!yil || yil < 1990 || yil > 2020) {
+        showToast('Geçerli bir doğum yılı girin! (1990-2020)', true); return;
+    }
+
+    aktifDogumYili = yil;
+    dogumListesi = sporcular.filter(function(s) { return s.dogum === yil; });
+
+    var wrap = document.getElementById('dogum-sonuc-wrap');
+    var emptyDiv = document.getElementById('dogum-empty');
+
+    if (dogumListesi.length === 0) {
+        wrap.style.display = 'none';
+        emptyDiv.style.display = 'block';
+        emptyDiv.innerHTML = '<i class="fas fa-search"></i><p>' + yil + ' doğumlu sporcu bulunamadı</p>';
+        return;
+    }
+
+    wrap.style.display = 'block';
+    emptyDiv.style.display = 'none';
+
+    document.getElementById('dogum-sonuc-sayi').innerHTML =
+        '<span>' + dogumListesi.length + '</span> sporcu bulundu (' + yil + ' doğumlular)';
+
+    var tbody = document.getElementById('dogum-tbody');
+    var html = '';
+
+    dogumListesi.forEach(function(s, i) {
+        var perfs = enIyiPerf(s.id);
+        var stilSutunlar = ['serbest','sirtüstü','kurbagalama','kelebek','karisik'];
+        var sutunlar = stilSutunlar.map(function(st) {
+            return perfs[st] ? '<td><span style="font-family:\'Bebas Neue\',sans-serif;font-size:16px;color:var(--red);">' + perfs[st].dereceStr + '</span><br><small style="color:#aaa;font-size:10px;">' + perfs[st].mesafe + 'm</small></td>' : '<td style="color:#ddd;text-align:center;">—</td>';
+        }).join('');
+
+        html += '<tr>' +
+            '<td style="font-weight:800;color:#aaa;">' + (i+1) + '</td>' +
+            '<td><div style="display:flex;align-items:center;gap:10px;"><div class="sporcu-avatar ' + s.renk + '" style="width:32px;height:32px;font-size:12px;">' + initials(s.ad) + '</div><strong>' + s.ad + '</strong></div></td>' +
+            '<td>' + s.dogum + '</td>' +
+            '<td><span style="font-size:11px;color:#555;">' + s.grup + '</span></td>' +
+            sutunlar +
+            '<td><a href="sporcu-bilgi.html?id=' + s.id + '" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:var(--navy);color:white;border-radius:8px;text-decoration:none;font-size:13px;" title="Profil"><i class="fas fa-arrow-right"></i></a></td>' +
+            '</tr>';
+    });
+    tbody.innerHTML = html;
+}
+
+// ─── MODAL ───
+function modalAc() {
+    if (!aktifDogumYili || dogumListesi.length === 0) return;
+    document.getElementById('modal-aciklama').textContent = aktifDogumYili + ' doğumlular raporu için format seçin';
+    document.getElementById('modal').classList.add('acik');
+}
+function modalKapat() {
+    document.getElementById('modal').classList.remove('acik');
+}
+document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) modalKapat();
+});
+
+// ─── RAPOR İNDİR ───
+function raporIndir(format) {
+    modalKapat();
+    if (format === 'pdf') raporPDF();
+    else if (format === 'word') raporWord();
+    else if (format === 'excel') raporExcel();
+}
+
+// Ortak veri hazırlama
+function raporVerisi() {
+    var stiller = ['serbest','sirtüstü','kurbagalama','kelebek','karisik'];
+    return dogumListesi.map(function(s) {
+        var perfs = enIyiPerf(s.id);
+        var satir = {
+            'Sıra No': dogumListesi.indexOf(s) + 1,
+            'Ad Soyad': s.ad,
+            'Doğum Yılı': s.dogum,
+            'Grup': s.grup
+        };
+        stiller.forEach(function(st) {
+            satir[stilAd[st]] = perfs[st] ? perfs[st].dereceStr + ' (' + perfs[st].mesafe + 'm)' : '-';
+        });
+        return satir;
+    });
+}
+
+// PDF
+function raporPDF() {
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+    // Başlık
+    doc.setFillColor(13, 27, 42);
+    doc.rect(0, 0, 297, 30, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.text('ORCA SWIM CLUB', 15, 13);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Dogum Yili Performans Raporu - ' + aktifDogumYili, 15, 21);
+    doc.text('Tarih: ' + new Date().toLocaleDateString('tr-TR'), 230, 21);
+
+    // Tablo başlıkları (Türkçe karakter sorunu olmaması için ASCII)
+    var basliklar = ['#', 'Ad Soyad', 'D.Yil', 'Grup', 'Serbest', 'Sirtüstu', 'Kurbagalama', 'Kelebek', 'Karisik'];
+    var sutunGenislik = [10, 40, 18, 45, 30, 28, 30, 28, 28];
+    var x = 10, y = 40;
+
+    doc.setFillColor(208, 28, 42);
+    doc.rect(10, 33, 277, 8, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+
+    var cx = x;
+    basliklar.forEach(function(b, i) {
+        doc.text(b, cx + 1, 38.5);
+        cx += sutunGenislik[i];
+    });
+
+    // Satırlar
+    var stiller = ['serbest','sirtüstü','kurbagalama','kelebek','karisik'];
+    y = 47;
+    dogumListesi.forEach(function(s, idx) {
+        if (idx % 2 === 0) {
+            doc.setFillColor(248, 250, 252);
+            doc.rect(10, y - 5, 277, 8, 'F');
+        }
+        doc.setTextColor(26, 26, 46);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+
+        var perfs = enIyiPerf(s.id);
+        var degerler = [
+            String(idx + 1), s.ad, String(s.dogum), s.grup.split('(')[0].trim()
+        ];
+        stiller.forEach(function(st) {
+            degerler.push(perfs[st] ? perfs[st].dereceStr + ' ' + perfs[st].mesafe + 'm' : '-');
+        });
+
+        cx = x;
+        degerler.forEach(function(d, i) {
+            doc.text(String(d).substring(0, 18), cx + 1, y);
+            cx += sutunGenislik[i];
+        });
+        y += 8;
+        if (y > 190) { doc.addPage(); y = 20; }
+    });
+
+    // Alt bilgi
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text('Orca Swim Club - Gizli Belge', 10, 200);
+
+    doc.save('orca-' + aktifDogumYili + '-rapor.pdf');
+    showToast('PDF raporu indirildi!');
+}
+
+// EXCEL
+function raporExcel() {
+    var veri = raporVerisi();
+    var ws = XLSX.utils.json_to_sheet(veri);
+
+    // Sütun genişlikleri
+    ws['!cols'] = [
+        {wch:6},{wch:22},{wch:12},{wch:25},
+        {wch:18},{wch:18},{wch:18},{wch:18},{wch:18}
+    ];
+
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, aktifDogumYili + ' Dogum');
+    XLSX.writeFile(wb, 'orca-' + aktifDogumYili + '-rapor.xlsx');
+    showToast('Excel raporu indirildi!');
+}
+
+// WORD (HTML olarak .doc - Office açar)
+function raporWord() {
+    var stiller = ['serbest','sirtüstü','kurbagalama','kelebek','karisik'];
+    var thead = '<tr style="background:#0D1B2A;color:white;">' +
+        '<th style="padding:8px;">#</th>' +
+        '<th style="padding:8px;">Ad Soyad</th>' +
+        '<th style="padding:8px;">Doğum Yılı</th>' +
+        '<th style="padding:8px;">Grup</th>' +
+        stiller.map(function(s) { return '<th style="padding:8px;">' + stilAd[s] + '</th>'; }).join('') +
+        '</tr>';
+
+    var tbody = dogumListesi.map(function(s, i) {
+        var perfs = enIyiPerf(s.id);
+        var bg = i % 2 === 0 ? '#f8fafc' : '#ffffff';
+        return '<tr style="background:' + bg + ';">' +
+            '<td style="padding:8px;text-align:center;">' + (i+1) + '</td>' +
+            '<td style="padding:8px;font-weight:bold;">' + s.ad + '</td>' +
+            '<td style="padding:8px;text-align:center;">' + s.dogum + '</td>' +
+            '<td style="padding:8px;">' + s.grup + '</td>' +
+            stiller.map(function(st) {
+                return '<td style="padding:8px;text-align:center;font-weight:bold;color:#D01C2A;">' +
+                    (perfs[st] ? perfs[st].dereceStr + '<br><small style="color:#aaa;">' + perfs[st].mesafe + 'm</small>' : '—') + '</td>';
+            }).join('') +
+            '</tr>';
+    }).join('');
+
+    var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+        '<style>body{font-family:Calibri,sans-serif;margin:30px;}h1{color:#0D1B2A;}h2{color:#D01C2A;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #ddd;}</style>' +
+        '</head><body>' +
+        '<h1>Orca Swim Club</h1>' +
+        '<h2>Doğum Yılı Performans Raporu - ' + aktifDogumYili + '</h2>' +
+        '<p>Tarih: ' + new Date().toLocaleDateString('tr-TR') + ' &nbsp;|&nbsp; Toplam Sporcu: ' + dogumListesi.length + '</p>' +
+        '<table><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>' +
+        '<p style="margin-top:20px;font-size:11px;color:#999;">Orca Swim Club - Gizli Belge</p>' +
+        '</body></html>';
+
+    var blob = new Blob(['\ufeff' + html], { type: 'application/msword;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'orca-' + aktifDogumYili + '-rapor.doc';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast('Word raporu indirildi!');
+}
+
+// ─── TOAST ───
+function showToast(msg, isErr) {
+    var t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.style.background = isErr ? '#D01C2A' : '#0D1B2A';
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+// ─── BAŞLANGIÇ ───
+adaFiltrele();
+</script>
+</body>
+</html>

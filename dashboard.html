@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orca Swim Club - Yönetim Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --red: #D01C2A;
+            --red-dark: #a01520;
+            --navy: #0D1B2A;
+            --navy-light: #1a2d44;
+            --white: #FFFFFF;
+            --gray: #f0f2f5;
+            --gray-mid: #c8cdd4;
+            --text: #1a1a2e;
+            --card-shadow: 0 4px 20px rgba(13,27,42,0.13);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--gray);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--navy);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--red);
+            flex-shrink: 0;
+        }
+
+        .logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .club-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .club-title h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            color: var(--white);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .club-title span {
+            font-size: 11px;
+            color: var(--gray-mid);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            background: var(--red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .user-text {
+            text-align: right;
+        }
+
+        .user-text .name {
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .user-text .role {
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--gray-mid);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        .welcome-bar {
+            margin-bottom: 28px;
+        }
+
+        .welcome-bar h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .welcome-bar p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        /* GRID */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 28px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+            box-shadow: var(--card-shadow);
+            border: 2px solid transparent;
+            transition: all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 32px rgba(208,28,42,0.15);
+            border-color: rgba(208,28,42,0.15);
+        }
+
+        .module-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .module-card:hover .card-icon {
+            background: var(--red);
+            color: white;
+            transform: scale(1.08);
+        }
+
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: #fef2f2;
+            color: var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .card-label {
+            font-weight: 800;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--navy);
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* Özel kart renkleri */
+        .card-blue .card-icon { background: #eff6ff; color: #2563eb; }
+        .card-blue:hover .card-icon { background: #2563eb; color: white; }
+        .card-blue::before { background: #2563eb; }
+        .card-blue:hover { box-shadow: 0 10px 32px rgba(37,99,235,0.15); border-color: rgba(37,99,235,0.15); }
+
+        .card-green .card-icon { background: #f0fdf4; color: #16a34a; }
+        .card-green:hover .card-icon { background: #16a34a; color: white; }
+        .card-green::before { background: #16a34a; }
+        .card-green:hover { box-shadow: 0 10px 32px rgba(22,163,74,0.15); border-color: rgba(22,163,74,0.15); }
+
+        .card-purple .card-icon { background: #faf5ff; color: #7c3aed; }
+        .card-purple:hover .card-icon { background: #7c3aed; color: white; }
+        .card-purple::before { background: #7c3aed; }
+        .card-purple:hover { box-shadow: 0 10px 32px rgba(124,58,237,0.15); border-color: rgba(124,58,237,0.15); }
+
+        .card-orange .card-icon { background: #fff7ed; color: #ea580c; }
+        .card-orange:hover .card-icon { background: #ea580c; color: white; }
+        .card-orange::before { background: #ea580c; }
+        .card-orange:hover { box-shadow: 0 10px 32px rgba(234,88,12,0.15); border-color: rgba(234,88,12,0.15); }
+
+        .card-teal .card-icon { background: #f0fdfa; color: #0d9488; }
+        .card-teal:hover .card-icon { background: #0d9488; color: white; }
+        .card-teal::before { background: #0d9488; }
+        .card-teal:hover { box-shadow: 0 10px 32px rgba(13,148,136,0.15); border-color: rgba(13,148,136,0.15); }
+
+        .card-navy .card-icon { background: #f0f4ff; color: var(--navy); }
+        .card-navy:hover .card-icon { background: var(--navy); color: white; }
+        .card-navy::before { background: var(--navy); }
+        .card-navy:hover { box-shadow: 0 10px 32px rgba(13,27,42,0.15); border-color: rgba(13,27,42,0.15); }
+
+        /* Kart animasyonları sayfa yüklenince */
+        .module-card {
+            animation: fadeUp 0.4s ease both;
+        }
+        .module-card:nth-child(1) { animation-delay: 0.05s; }
+        .module-card:nth-child(2) { animation-delay: 0.10s; }
+        .module-card:nth-child(3) { animation-delay: 0.15s; }
+        .module-card:nth-child(4) { animation-delay: 0.20s; }
+        .module-card:nth-child(5) { animation-delay: 0.25s; }
+        .module-card:nth-child(6) { animation-delay: 0.30s; }
+        .module-card:nth-child(7) { animation-delay: 0.35s; }
+        .module-card:nth-child(8) { animation-delay: 0.40s; }
+        .module-card:nth-child(9) { animation-delay: 0.45s; }
+        .module-card:nth-child(10) { animation-delay: 0.50s; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            header { padding: 0 14px; height: 60px; }
+            .club-title h1 { font-size: 18px; }
+            .user-text { display: none; }
+            .logout-btn { padding: 7px 10px; font-size: 12px; }
+            main { padding: 20px 12px 40px; }
+            .modules-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .module-card { padding: 20px 12px 18px; }
+            .card-icon { width: 52px; height: 52px; font-size: 22px; border-radius: 12px; }
+            .card-label { font-size: 13px; }
+            .welcome-bar h2 { font-size: 20px; }
+            .logo-wrap { width: 44px; height: 44px; }
+        }
+
+        @media (min-width: 601px) and (max-width: 900px) {
+            .modules-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <div class="logo-wrap">
+            <img src="orca.jpg" alt="Orca Swim Club Logo">
+        </div>
+        <div class="club-title">
+            <h1>ORCA SWIM CLUB</h1>
+            <span>Yönetim Paneli</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="user-info" id="user-info">
+            <div class="user-text">
+                <div class="name" id="user-name">Yükleniyor…</div>
+                <div class="role" id="user-role">—</div>
+            </div>
+            <div class="user-avatar" id="user-avatar">?</div>
+        </div>
+        <a href="cikis.php" class="logout-btn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:6px;">
+            <i class="fas fa-sign-out-alt"></i> Çıkış
+        </a>
+    </div>
+</header>
+
+<main>
+    <div class="welcome-bar">
+        <h2>Hoş Geldiniz 👋</h2>
+        <p>Orca Swim Club yönetim paneline hoş geldiniz. Lütfen bir modül seçin.</p>
+    </div>
+
+    <div class="modules-grid">
+
+        <a href="yoklama.html" class="module-card card-blue">
+            <div class="card-icon"><i class="fas fa-clipboard-check"></i></div>
+            <div class="card-label">Yoklama Sayfası</div>
+            <div class="card-desc">Günlük sporcu devam takibi</div>
+        </a>
+
+        <a href="aktif-sporcular.html" class="module-card card-green">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <div class="card-label">Aktif Sporcu Sayısı</div>
+            <div class="card-desc">Kayıtlı ve aktif sporcular</div>
+        </a>
+
+        <a href="yeni-kayit.html" class="module-card">
+            <div class="card-icon"><i class="fas fa-user-plus"></i></div>
+            <div class="card-label">Yeni Kayıt</div>
+            <div class="card-desc">Kulübe sporcu kaydı</div>
+        </a>
+
+        <a href="finans.html" class="module-card card-green">
+            <div class="card-icon"><i class="fas fa-coins"></i></div>
+            <div class="card-label">Finans</div>
+            <div class="card-desc">Gelir, gider ve ödeme takibi</div>
+        </a>
+
+        <a href="sporcu-bilgi.html" class="module-card card-purple">
+            <div class="card-icon"><i class="fas fa-id-card"></i></div>
+            <div class="card-label">Sporcu Bilgi Sistemi</div>
+            <div class="card-desc">Sporcu profil ve kayıtları</div>
+        </a>
+
+        <a href="yeni-grup.html" class="module-card card-teal">
+            <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+            <div class="card-label">Yeni Grup Oluştur</div>
+            <div class="card-desc">Antrenman grupları yönetimi</div>
+        </a>
+
+        <a href="antrenman.html" class="module-card card-orange">
+            <div class="card-icon"><i class="fas fa-stopwatch"></i></div>
+            <div class="card-label">Antrenman Planı & Performans</div>
+            <div class="card-desc">Plan ve performans takibi</div>
+        </a>
+
+        <a href="antrenor-performans.html" class="module-card card-navy">
+            <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="card-label">Antrenör Performans</div>
+            <div class="card-desc">Antrenör değerlendirme raporları</div>
+        </a>
+
+        <a href="sporcu-arama.html" class="module-card card-blue">
+            <div class="card-icon"><i class="fas fa-search"></i></div>
+            <div class="card-label">Sporcu Arama</div>
+            <div class="card-desc">Hızlı sporcu sorgulama</div>
+        </a>
+
+        <a href="site-yonetimi.html" class="module-card card-purple">
+            <div class="card-icon"><i class="fas fa-cog"></i></div>
+            <div class="card-label">Site Yönetimi</div>
+            <div class="card-desc">Sistem ve rol ayarları</div>
+        </a>
+
+    </div>
+
+    <div class="footer">
+        © 2025 Orca Swim Club · Tüm hakları saklıdır.
+    </div>
+</main>
+
+<script>
+(function(){
+  fetch('api/me.php', { credentials: 'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var nameEl = document.getElementById('user-name');
+      var roleEl = document.getElementById('user-role');
+      var avatarEl = document.getElementById('user-avatar');
+      if (!d.giris) {
+        window.location.href = 'giris.php';
+        return;
+      }
+      var ad = (d.ad || '') + ' ' + (d.soyad || '');
+      nameEl.textContent = ad.trim() || 'Kullanıcı';
+      var rolMetin = { 'yonetici': 'Kulüp Yöneticisi', 'antrenor': 'Antrenör', 'izleyici': 'İzleyici' };
+      roleEl.textContent = rolMetin[d.rol] || d.rol || '—';
+      avatarEl.textContent = (d.ad && d.ad[0]) ? d.ad[0].toUpperCase() : '?';
+    })
+    .catch(function(){ window.location.href = 'giris.php'; });
+})();
+</script>
+</body>
+</html>

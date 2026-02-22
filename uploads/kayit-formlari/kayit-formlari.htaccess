@@ -1,0 +1,14 @@
+# uploads/kayit-formlari/.htaccess
+# Sporcu kayit formlari (PDF, Word, gorsel)
+# Dogrudan erisimi TAMAMEN engelle — yalnizca PHP indirir
+
+Options -Indexes
+
+Order Allow,Deny
+Deny from all
+
+# PHP, CGI vb. calistirmayi engelle
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi|sh|bash)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

@@ -1,0 +1,15 @@
+# uploads/saglik-raporlari/.htaccess
+# Sporcu saglik raporlari — HASSAS KISISEL VERI
+# Dogrudan URL erisimi TAMAMEN engellenmistir
+# Dosyalar yalnizca yetkili PHP scripti uzerinden indirilebilir
+
+Options -Indexes
+
+Order Allow,Deny
+Deny from all
+
+# PHP, CGI vb. calistirmayi engelle
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|cgi|sh|bash)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

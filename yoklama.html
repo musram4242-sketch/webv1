@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yoklama - Orca Swim Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --red:#D01C2A;--redd:#a01520;--navy:#0D1B2A;--navyl:#1a2d44;
+  --gray:#f0f2f5;--text:#1a1a2e;--brd:#e5e9f0;--sh:0 4px 20px rgba(13,27,42,.10);
+  --geldi:#16a34a;--gelmedi:#dc2626;--bekle:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--gray);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+header{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:70px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.25);}
+.hl{display:flex;align-items:center;gap:14px;}
+.bk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:white;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;transition:all .2s;flex-shrink:0;}
+.bk:hover{background:var(--red);}
+.lw{width:44px;height:44px;border-radius:50%;overflow:hidden;background:white;display:flex;align-items:center;justify-content:center;border:2px solid var(--red);flex-shrink:0;}
+.lw img{width:100%;height:100%;object-fit:cover;}
+.pt h1{font-family:'Bebas Neue',sans-serif;font-size:20px;color:white;letter-spacing:1.5px;line-height:1;}
+.pt span{font-size:11px;color:#c8cdd4;letter-spacing:1px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.tarih-badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:7px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .2s;}
+.tarih-badge:hover{background:rgba(255,255,255,.15);}
+.tarih-badge input[type="date"]{background:transparent;border:none;color:white;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;outline:none;cursor:pointer;width:120px;}
+.tarih-badge i{color:rgba(255,255,255,.6);font-size:13px;}
+.ua{width:38px;height:38px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:15px;}
+
+main{max-width:900px;margin:0 auto;padding:28px 20px 80px;}
+
+/* ADIM GOSTERGESI */
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:28px;background:white;border-radius:16px;padding:20px 24px;box-shadow:var(--sh);border:1px solid var(--brd);}
+.step{display:flex;align-items:center;gap:10px;flex:1;}
+.step-num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0;transition:all .3s;}
+.step-num.done{background:var(--geldi);color:white;}
+.step-num.active{background:var(--red);color:white;box-shadow:0 0 0 4px rgba(208,28,42,.15);}
+.step-num.idle{background:#f0f2f5;color:#94a3b8;}
+.step-info{min-width:0;}
+.step-info h4{font-size:13px;font-weight:800;color:var(--navy);line-height:1.2;}
+.step-info p{font-size:11px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.step-sep{width:32px;height:2px;background:var(--brd);flex-shrink:0;margin:0 4px;border-radius:2px;transition:background .3s;}
+.step-sep.done{background:var(--geldi);}
+
+/* KART */
+.card{background:white;border-radius:16px;padding:24px;box-shadow:var(--sh);margin-bottom:20px;border:1px solid var(--brd);animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--brd);}
+.chi{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.chi-red{background:#fef2f2;color:var(--red);}
+.chi-blue{background:#eff6ff;color:#2563eb;}
+.chi-green{background:#f0fdf4;color:var(--geldi);}
+.card-header h2{font-size:17px;font-weight:800;color:var(--navy);}
+.card-header p{font-size:12px;color:#888;margin-top:2px;}
+
+/* ANTRENOR GRID */
+.ant-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+.ant-krt{border:2px solid var(--brd);border-radius:14px;padding:16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;background:#fafbfc;}
+.ant-krt:hover{border-color:var(--red);background:#fff5f5;}
+.ant-krt.on{border-color:var(--red);background:#fef2f2;box-shadow:0 0 0 3px rgba(208,28,42,.08);}
+.ant-av{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:white;flex-shrink:0;}
+.ant-info{min-width:0;}
+.ant-ad{font-size:14px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ant-meta{font-size:11px;color:#888;margin-top:2px;}
+
+/* DERS KARTI */
+.ders-grid{display:flex;flex-direction:column;gap:10px;}
+.ders-krt{border:2px solid var(--brd);border-radius:14px;padding:16px 18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;background:#fafbfc;}
+.ders-krt:hover{border-color:#2563eb;background:#eff6ff;}
+.ders-krt.on{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.ders-renk{width:6px;height:48px;border-radius:4px;flex-shrink:0;}
+.ders-info{flex:1;min-width:0;}
+.ders-ad{font-size:15px;font-weight:800;color:var(--navy);}
+.ders-meta{font-size:12px;color:#888;display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
+.ders-meta span{display:flex;align-items:center;gap:4px;}
+.ders-badge-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.dbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.db-time{background:#fef3c7;color:#92400e;}
+.db-pool{background:#eff6ff;color:#1d4ed8;}
+.db-day{background:#f0fdf4;color:#15803d;}
+.ders-check{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--brd);transition:all .2s;}
+.ders-krt.on .ders-check{background:#2563eb;border-color:#2563eb;color:white;}
+
+/* YOKLAMA LISTESI */
+.yoklama-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--brd);}
+.yoklama-top{background:var(--navy);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.yoklama-top h3{font-family:'Bebas Neue',sans-serif;font-size:18px;color:white;letter-spacing:1px;}
+.yok-meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.yok-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+.yb-pool{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);}
+.yb-time{background:rgba(208,28,42,.3);color:#fca5a5;}
+.yb-day{background:rgba(22,163,74,.2);color:#86efac;}
+
+.yoklama-ozet{display:grid;grid-template-columns:repeat(3,1fr);background:#f8fafc;border-bottom:1px solid var(--brd);}
+.ozet-item{padding:12px;text-align:center;border-right:1px solid var(--brd);}
+.ozet-item:last-child{border-right:none;}
+.ozet-sayi{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;}
+.ozet-lbl{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.ozet-item.geldi .ozet-sayi{color:var(--geldi);}
+.ozet-item.gelmedi .ozet-sayi{color:var(--gelmedi);}
+.ozet-item.bekle .ozet-sayi{color:var(--bekle);}
+
+/* SPORCU SATIRI */
+.sp-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--brd);transition:background .15s;}
+.sp-row:last-child{border-bottom:none;}
+.sp-row:hover{background:#fafbfc;}
+.sp-row.geldi-row{background:linear-gradient(90deg,rgba(22,163,74,.04) 0%,transparent 100%);}
+.sp-row.gelmedi-row{background:linear-gradient(90deg,rgba(220,38,38,.04) 0%,transparent 100%);}
+.sp-num{font-size:12px;font-weight:800;color:#cbd5e1;width:24px;flex-shrink:0;text-align:center;}
+.sp-av{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:white;flex-shrink:0;transition:all .3s;}
+.sp-av.geldi{background:linear-gradient(135deg,var(--geldi),#15803d);}
+.sp-av.gelmedi{background:linear-gradient(135deg,var(--gelmedi),#b91c1c);}
+.sp-av.bekle{background:linear-gradient(135deg,#64748b,#475569);}
+.sp-info{flex:1;min-width:0;}
+.sp-ad{font-size:14px;font-weight:800;color:var(--navy);}
+.sp-dogum{font-size:11px;color:#94a3b8;margin-top:1px;}
+.sp-durum-label{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;transition:all .3s;}
+.sp-durum-label.geldi{background:#dcfce7;color:var(--geldi);}
+.sp-durum-label.gelmedi{background:#fee2e2;color:var(--gelmedi);}
+.sp-durum-label.bekle{background:#f1f5f9;color:#94a3b8;}
+
+/* DURUM BUTONLAR */
+.durum-btns{display:flex;gap:6px;flex-shrink:0;}
+.dbt{width:36px;height:36px;border-radius:10px;border:2px solid var(--brd);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;position:relative;}
+.dbt:hover{transform:scale(1.1);}
+.dbt.geldi-btn{border-color:var(--brd);}
+.dbt.geldi-btn.on{background:var(--geldi);border-color:var(--geldi);box-shadow:0 3px 10px rgba(22,163,74,.3);}
+.dbt.gelmedi-btn{border-color:var(--brd);}
+.dbt.gelmedi-btn.on{background:var(--gelmedi);border-color:var(--gelmedi);box-shadow:0 3px 10px rgba(220,38,38,.3);}
+
+/* TOPLU ISLEM BARI */
+.toplu-bar{background:var(--navy);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.toplu-bar p{color:rgba(255,255,255,.8);font-size:13px;font-weight:700;}
+.toplu-btns{display:flex;gap:8px;}
+.tbtn{border:none;border-radius:8px;padding:7px 14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;}
+.tbtn-g{background:rgba(22,163,74,.2);color:#86efac;border:1px solid rgba(22,163,74,.3);}
+.tbtn-g:hover{background:var(--geldi);color:white;}
+.tbtn-gm{background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid rgba(220,38,38,.3);}
+.tbtn-gm:hover{background:var(--gelmedi);color:white;}
+
+/* KAYDET BUTONU */
+.kaydet-row{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+.btn{border:none;border-radius:10px;padding:12px 24px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+.br{background:var(--red);color:white;}.br:hover{background:var(--redd);transform:translateY(-1px);box-shadow:0 4px 16px rgba(208,28,42,.3);}
+.bg{background:var(--geldi);color:white;}.bg:hover{background:#15803d;transform:translateY(-1px);box-shadow:0 4px 16px rgba(22,163,74,.3);}
+.bn{background:var(--navy);color:white;}.bn:hover{background:var(--navyl);transform:translateY(-1px);}
+.bo{background:white;color:var(--navy);border:1.5px solid var(--brd);}.bo:hover{border-color:var(--red);color:var(--red);}
+
+/* GECMiS YOKLAMA */
+.gecmis-wrap{display:flex;flex-direction:column;gap:10px;}
+.gecmis-krt{border:1.5px solid var(--brd);border-radius:12px;overflow:hidden;transition:all .2s;}
+.gecmis-krt:hover{border-color:rgba(208,28,42,.2);}
+.gk-head{padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;background:#fafbfc;}
+.gk-renk{width:5px;height:36px;border-radius:3px;flex-shrink:0;}
+.gk-info{flex:1;}
+.gk-ad{font-size:14px;font-weight:800;color:var(--navy);}
+.gk-meta{font-size:12px;color:#888;margin-top:2px;display:flex;gap:10px;flex-wrap:wrap;}
+.gk-ozet{display:flex;gap:6px;align-items:center;}
+.gk-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.gkp-g{background:#dcfce7;color:var(--geldi);}
+.gkp-gm{background:#fee2e2;color:var(--gelmedi);}
+.gkp-b{background:#f1f5f9;color:#94a3b8;}
+.gk-tog{width:28px;height:28px;border-radius:8px;background:#f0f2f5;border:none;color:#888;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s;}
+.gecmis-krt.op .gk-tog{background:var(--navy);color:white;transform:rotate(180deg);}
+.gk-detay{display:none;border-top:1px solid var(--brd);padding:12px 16px;}
+.gecmis-krt.op .gk-detay{display:block;}
+.gk-sp-list{display:flex;flex-direction:column;gap:6px;}
+.gk-sp-item{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;}
+.gk-sp-item.g{background:#f0fdf4;}
+.gk-sp-item.gm{background:#fef2f2;}
+.gk-sp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.gk-sp-dot.g{background:var(--geldi);}
+.gk-sp-dot.gm{background:var(--gelmedi);}
+.gk-sp-ad{font-size:13px;font-weight:700;flex:1;}
+.gk-sp-st{font-size:11px;font-weight:700;}
+.gk-sp-st.g{color:var(--geldi);}
+.gk-sp-st.gm{color:var(--gelmedi);}
+
+/* EMPTY */
+.emp{text-align:center;padding:40px 20px;color:#aaa;}
+.emp i{font-size:44px;margin-bottom:12px;color:#ddd;display:block;}
+.emp p{font-size:15px;font-weight:700;margin-bottom:6px;}
+.emp small{font-size:12px;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--navy);padding:0 24px;overflow-x:auto;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{background:transparent;border:none;color:rgba(255,255,255,.45);padding:14px 18px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;display:flex;align-items:center;gap:7px;white-space:nowrap;}
+.tab:hover{color:rgba(255,255,255,.8);}
+.tab.on{color:white;border-bottom-color:var(--red);}
+
+.tc{display:none;}.tc.on{display:block;animation:fadeUp .25s ease;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--navy);color:white;padding:14px 24px;border-radius:12px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* KAYDEDILDI OVERLAY */
+.saved-badge{display:none;position:fixed;top:90px;right:24px;background:var(--geldi);color:white;padding:10px 18px;border-radius:12px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(22,163,74,.3);z-index:200;animation:slideIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:600px){
+  header{padding:0 12px;height:60px;}.pt h1{font-size:15px;}.pt span{display:none;}
+  main{padding:16px 12px 70px;}.card{padding:16px;}
+  .stepper{padding:14px 16px;gap:4px;}.step-info p{display:none;}
+  .ant-grid{grid-template-columns:1fr 1fr;}.tabs{padding:0 12px;}
+  .yoklama-ozet{grid-template-columns:repeat(3,1fr);}
+  .sp-row{padding:10px 12px;}.durum-btns .dbt{width:32px;height:32px;}
+  .tarih-badge input[type="date"]{width:100px;font-size:12px;}
+  .toplu-bar{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hl">
+    <a href="dashboard.html" class="bk"><i class="fas fa-arrow-left"></i></a>
+    <div class="lw"><img src="orca.jpg" alt="Orca"></div>
+    <div class="pt"><h1>YOKLAMA</h1><span>Orca Swim Club</span></div>
+  </div>
+  <div class="header-right">
+    <label class="tarih-badge">
+      <i class="fas fa-calendar-alt"></i>
+      <input type="date" id="secili-tarih">
+    </label>
+    <div class="ua">A</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" id="tb-yoklama" onclick="switchTab('yoklama',this)"><i class="fas fa-clipboard-check"></i> Yoklama Al</button>
+  <button class="tab" id="tb-gecmis" onclick="switchTab('gecmis',this)"><i class="fas fa-history"></i> Gecmis Yoklamalar</button>
+</div>
+
+<main>
+
+<!-- ===== TAB: YOKLAMA AL ===== -->
+<div id="tab-yoklama" class="tc on">
+
+  <!-- ADIM GOSTERGESI -->
+  <div class="stepper">
+    <div class="step" id="step1">
+      <div class="step-num active" id="snum1">1</div>
+      <div class="step-info">
+        <h4>Antrenor</h4>
+        <p id="step1-val">Secin...</p>
+      </div>
+    </div>
+    <div class="step-sep" id="ssep1"></div>
+    <div class="step" id="step2">
+      <div class="step-num idle" id="snum2">2</div>
+      <div class="step-info">
+        <h4>Ders / Havuz</h4>
+        <p id="step2-val">Bekliyor...</p>
+      </div>
+    </div>
+    <div class="step-sep" id="ssep2"></div>
+    <div class="step" id="step3">
+      <div class="step-num idle" id="snum3">3</div>
+      <div class="step-info">
+        <h4>Yoklama</h4>
+        <p id="step3-val">Bekliyor...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADIM 1: ANTRENOR SEC -->
+  <div class="card" id="adim1-kart">
+    <div class="card-header">
+      <div class="chi chi-red"><i class="fas fa-id-badge"></i></div>
+      <div><h2>Antrenor Secin</h2><p>Yoklama alacaginiz antrenoru secin</p></div>
+    </div>
+    <div class="ant-grid" id="ant-grid"></div>
+  </div>
+
+  <!-- ADIM 2: DERS SEC -->
+  <div class="card" id="adim2-kart" style="display:none;">
+    <div class="card-header">
+      <div class="chi chi-blue"><i class="fas fa-swimming-pool"></i></div>
+      <div>
+        <h2>Ders Secin</h2>
+        <p id="adim2-aciklama">Antrenorun bugunki dersleri</p>
+      </div>
+      <button class="btn bo" style="margin-left:auto;padding:8px 14px;font-size:12px;" onclick="adimGeri(1)">
+        <i class="fas fa-arrow-left"></i> Geri
+      </button>
+    </div>
+    <div class="ders-grid" id="ders-grid"></div>
+    <div id="ders-empty" class="emp" style="display:none;">
+      <i class="fas fa-calendar-times"></i>
+      <p>Bugun ders yok</p>
+      <small>Secilen antrenorun bugun (<span id="bugun-gun-adi"></span>) aktif grubu bulunmuyor.</small>
+    </div>
+  </div>
+
+  <!-- ADIM 3: YOKLAMA -->
+  <div class="card" id="adim3-kart" style="display:none;">
+    <div class="card-header">
+      <div class="chi chi-green"><i class="fas fa-clipboard-check"></i></div>
+      <div>
+        <h2 id="yoklama-baslik">Yoklama</h2>
+        <p id="yoklama-alt">Sporcularin devam durumunu isaretleyin</p>
+      </div>
+      <button class="btn bo" style="margin-left:auto;padding:8px 14px;font-size:12px;" onclick="adimGeri(2)">
+        <i class="fas fa-arrow-left"></i> Geri
+      </button>
+    </div>
+
+    <!-- TOPLU ISLEM -->
+    <div class="toplu-bar">
+      <p><i class="fas fa-users"></i> Toplu islem:</p>
+      <div class="toplu-btns">
+        <button class="tbtn tbtn-g" onclick="topluIsaret('geldi')"><i class="fas fa-check"></i> Tumu Geldi</button>
+        <button class="tbtn tbtn-gm" onclick="topluIsaret('gelmedi')"><i class="fas fa-times"></i> Tumu Gelmedi</button>
+        <button class="tbtn" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15);" onclick="topluIsaret('bekle')"><i class="fas fa-undo"></i> Sifirla</button>
+      </div>
+    </div>
+
+    <!-- SPORCU LISTESI -->
+    <div class="yoklama-wrap">
+      <div class="yoklama-top">
+        <h3 id="yoklama-grup-adi">GRUP ADI</h3>
+        <div class="yok-meta-row">
+          <span class="yok-badge yb-pool" id="yok-havuz-badge"><i class="fas fa-swimming-pool"></i> Havuz</span>
+          <span class="yok-badge yb-time" id="yok-saat-badge"><i class="fas fa-clock"></i> Saat</span>
+          <span class="yok-badge yb-day" id="yok-gun-badge"><i class="fas fa-calendar"></i> Gun</span>
+        </div>
+      </div>
+      <div class="yoklama-ozet">
+        <div class="ozet-item geldi"><div class="ozet-sayi" id="oz-geldi">0</div><div class="ozet-lbl">Geldi</div></div>
+        <div class="ozet-item gelmedi"><div class="ozet-sayi" id="oz-gelmedi">0</div><div class="ozet-lbl">Gelmedi</div></div>
+        <div class="ozet-item bekle"><div class="ozet-sayi" id="oz-bekle">0</div><div class="ozet-lbl">Belirsiz</div></div>
+      </div>
+      <div id="yoklama-liste"></div>
+    </div>
+
+    <div class="kaydet-row">
+      <button class="btn bg" onclick="yoklamaKaydet()"><i class="fas fa-save"></i> Yoklamayı Kaydet</button>
+      <button class="btn bo" onclick="adimGeri(2)"><i class="fas fa-arrow-left"></i> Geri</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB: GECMIS ===== -->
+<div id="tab-gecmis" class="tc">
+  <div class="card">
+    <div class="card-header">
+      <div class="chi chi-blue"><i class="fas fa-history"></i></div>
+      <div><h2>Gecmis Yoklamalar</h2><p>Tum kayitli yoklama kayitlari</p></div>
+    </div>
+
+    <!-- FILTRE -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label style="font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;">Antrenor</label>
+        <select id="gf-ant" style="border:1.5px solid var(--brd);border-radius:10px;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;outline:none;background:#fafbfc;" onchange="gecmisRender()">
+          <option value="">Tumu</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label style="font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;">Tarih</label>
+        <input type="date" id="gf-tarih" style="border:1.5px solid var(--brd);border-radius:10px;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;outline:none;background:#fafbfc;" onchange="gecmisRender()">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label style="font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;">Grup</label>
+        <select id="gf-grup" style="border:1.5px solid var(--brd);border-radius:10px;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;outline:none;background:#fafbfc;" onchange="gecmisRender()">
+          <option value="">Tumu</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="gecmis-wrap" id="gecmis-wrap"></div>
+  </div>
+</div>
+
+</main>
+
+<div class="toast" id="toast">
+  <i id="tic" class="fas fa-check-circle" style="color:#4ade80;"></i>
+  <span id="tmsg">Islem tamamlandi</span>
+</div>
+
+<script>
+// ===== VERİ KAYNAKLARI =====
+var antrenorler = JSON.parse(localStorage.getItem('orca_antrenorler') || '[]') || [];
+var gruplar = JSON.parse(localStorage.getItem('orca_gruplar') || '[]');
+
+// Yoklama verisi: localStorage key = 'orca_yoklama'
+// Format: [{id, tarih, gun, grupId, grupAd, havuzAd, saat, antrenorAd, antrenorId, sporcular:[{id,ad,durum}]}]
+var yoklamalar = JSON.parse(localStorage.getItem('orca_yoklama') || '[]');
+
+// RENK PALETİ (antrenör avatar renkleri)
+var avColors = ['#D01C2A','#1d4ed8','#0d9488','#7c3aed','#ea580c','#be185d','#15803d','#b45309'];
+
+// GÜN ADI MAP
+var gunMap = {0:'Paz',1:'Pzt',2:'Sal',3:'Car',4:'Per',5:'Cum',6:'Cmt'};
+var gunTamMap = {0:'Pazar',1:'Pazartesi',2:'Sali',3:'Carsamba',4:'Persembe',5:'Cuma',6:'Cumartesi'};
+
+// DURUM
+var secAntrenorId = null;
+var secGrupId = null;
+var spDurum = {}; // {spId: 'geldi'|'gelmedi'|'bekle'}
+var secilenSaat = '';
+
+// ===== BAŞLANGIÇ =====
+(function init() {
+  // Tarihi bugüne ayarla
+  var today = new Date();
+  var y = today.getFullYear();
+  var m = String(today.getMonth()+1).padStart(2,'0');
+  var d = String(today.getDate()).padStart(2,'0');
+  document.getElementById('secili-tarih').value = y+'-'+m+'-'+d;
+  document.getElementById('bugun-gun-adi').textContent = gunTamMap[today.getDay()];
+
+  antRender();
+  gecmisSelDoldur();
+  gecmisRender();
+})();
+
+// ===== TAB =====
+function switchTab(n, btn) {
+  document.querySelectorAll('.tc').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
+  document.getElementById('tab-'+n).classList.add('on');
+  btn.classList.add('on');
+  if (n === 'gecmis') { gecmisSelDoldur(); gecmisRender(); }
+}
+
+// ===== ANTRENÖR LISTESI =====
+function antRender() {
+  var g = document.getElementById('ant-grid');
+  if (!antrenorler.length) {
+    g.innerHTML = '<div class="emp"><i class="fas fa-user-slash"></i><p>Antrenor bulunamadi</p><small>Antrenor Performans sayfasından antrenor ekleyin</small></div>';
+    return;
+  }
+  g.innerHTML = antrenorler.map(function(a, i) {
+    var ini = (a.ad[0] + (a.soyad ? a.soyad[0] : '')).toUpperCase();
+    var renk = avColors[i % avColors.length];
+    var on = secAntrenorId === a.id;
+    return '<div class="ant-krt'+(on?' on':'')+'" id="akrt-'+a.id+'" onclick="antSec('+a.id+')">'
+      +'<div class="ant-av" style="background:'+renk+';">'+ini+'</div>'
+      +'<div class="ant-info"><div class="ant-ad">'+a.ad+' '+a.soyad+'</div>'
+      +'<div class="ant-meta">Antrenor</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+// ===== ANTRENÖR SEÇ =====
+function antSec(id) {
+  secAntrenorId = id;
+  document.querySelectorAll('.ant-krt').forEach(function(el){el.classList.remove('on');});
+  var krt = document.getElementById('akrt-'+id);
+  if (krt) krt.classList.add('on');
+
+  var ant = antrenorler.find(function(a){return a.id===id;}) || {};
+  stepDone(1, ant.ad+' '+ant.soyad);
+  adimGit(2);
+  dersListeRender(id);
+}
+
+// ===== DERS LİSTESİ =====
+function dersListeRender(antId) {
+  var tarih = document.getElementById('secili-tarih').value;
+  var tarihObj = tarih ? new Date(tarih) : new Date();
+  var gunKisa = gunMap[tarihObj.getDay()];
+
+  document.getElementById('adim2-aciklama').textContent = gunTamMap[tarihObj.getDay()] + ' gunundeki dersler';
+  document.getElementById('bugun-gun-adi').textContent = gunTamMap[tarihObj.getDay()];
+
+  // O antrenöre ait, seçilen günde dersi olan grupları bul
+  var dersler = gruplar.filter(function(g) {
+    var antAds = g.antrenorAd ? g.antrenorAd.split(', ') : [];
+    var ant = antrenorler.find(function(a){return a.id===antId;});
+    var antAd = ant ? ant.ad+' '+ant.soyad : '';
+    var antOk = antAds.indexOf(antAd) !== -1;
+    var gunOk = g.gunler.indexOf(gunKisa) !== -1;
+    return antOk && gunOk;
+  });
+
+  var grid = document.getElementById('ders-grid');
+  var emp = document.getElementById('ders-empty');
+
+  if (!dersler.length) {
+    grid.style.display = 'none';
+    emp.style.display = 'block';
+    return;
+  }
+
+  grid.style.display = 'flex';
+  emp.style.display = 'none';
+
+  grid.innerHTML = dersler.map(function(g) {
+    return '<div class="ders-krt" id="dkrt-'+g.id+'" onclick="dersSec('+g.id+')">'
+      +'<div class="ders-renk" style="background:'+(g.renk||'#D01C2A')+';"></div>'
+      +'<div class="ders-info">'
+        +'<div class="ders-ad">'+g.ad+'</div>'
+        +'<div class="ders-meta">'
+          +'<span><i class="fas fa-users"></i>'+g.sporcular.length+' sporcu</span>'
+          +'<span><i class="fas fa-swimming-pool"></i>'+g.havuzAd+'</span>'
+        +'</div>'
+        +'<div class="ders-badge-row">'
+          +g.saatler.map(function(s){return '<span class="dbadge db-time"><i class="fas fa-clock"></i>'+s+'</span>';}).join('')
+          +'<span class="dbadge db-day"><i class="fas fa-calendar-check"></i>'+g.gunler.join(', ')+'</span>'
+        +'</div>'
+      +'</div>'
+      +'<div class="ders-check"><i class="fas fa-check" style="color:white;display:none;" id="dck-'+g.id+'"></i></div>'
+      +'</div>';
+  }).join('');
+}
+
+// ===== DERS SEÇ =====
+function dersSec(id) {
+  secGrupId = id;
+  document.querySelectorAll('.ders-krt').forEach(function(el){el.classList.remove('on');var i=el.querySelector('i');if(i)i.style.display='none';});
+  var krt = document.getElementById('dkrt-'+id);
+  if (krt) { krt.classList.add('on'); var ick=krt.querySelector('i');if(ick)ick.style.display='block'; }
+
+  var grup = gruplar.find(function(g){return g.id===id;});
+  if (!grup) return;
+
+  // Saat seçimi — birden fazla saat varsa ilkini al (ya da daha önce seçilmişse koru)
+  secilenSaat = grup.saatler[0] || '';
+
+  stepDone(2, grup.ad + ' - ' + grup.havuzAd);
+  adimGit(3);
+  yoklamaListeRender(grup);
+}
+
+// ===== YOKLAMA LİSTESİ =====
+function yoklamaListeRender(grup) {
+  var tarih = document.getElementById('secili-tarih').value;
+  var tarihObj = tarih ? new Date(tarih) : new Date();
+  var gunKisa = gunMap[tarihObj.getDay()];
+
+  // Daha önce kaydedilmiş yoklama var mı?
+  var mevcutYok = yoklamalar.find(function(y){
+    return y.grupId===grup.id && y.tarih===tarih && y.saat===secilenSaat;
+  });
+
+  // spDurum'u hazırla
+  spDurum = {};
+  grup.sporcular.forEach(function(s){spDurum[s.id]='bekle';});
+  if (mevcutYok) {
+    mevcutYok.sporcular.forEach(function(s){spDurum[s.id]=s.durum;});
+  }
+
+  // Başlık ve meta güncelle
+  document.getElementById('yoklama-baslik').textContent = grup.ad;
+  document.getElementById('yoklama-alt').textContent = tarih + ' - ' + gunKisa + ' - ' + secilenSaat;
+  document.getElementById('yoklama-grup-adi').textContent = grup.ad.toUpperCase();
+  document.getElementById('yok-havuz-badge').innerHTML = '<i class="fas fa-swimming-pool"></i> ' + grup.havuzAd;
+  document.getElementById('yok-saat-badge').innerHTML = '<i class="fas fa-clock"></i> ' + secilenSaat;
+  document.getElementById('yok-gun-badge').innerHTML = '<i class="fas fa-calendar"></i> ' + gunKisa + ' ' + tarih;
+
+  stepActive(3, grup.sporcular.length + ' sporcu');
+
+  // Eğer birden fazla saat varsa seçim yap
+  if (grup.saatler.length > 1) {
+    renderSaatSecici(grup);
+  }
+
+  renderSporcuListesi(grup.sporcular);
+  ozGuncelle(grup.sporcular.length);
+}
+
+function renderSaatSecici(grup) {
+  // Mevcut listeye saat seçici ekle
+  var existing = document.getElementById('saat-secici-row');
+  if (existing) existing.remove();
+  var div = document.createElement('div');
+  div.id = 'saat-secici-row';
+  div.style.cssText = 'margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+  div.innerHTML = '<span style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;">Saat Secin:</span>'
+    + grup.saatler.map(function(s){
+      var isOn = s === secilenSaat;
+      var stl = isOn ? 'background:#16a34a;color:white;border-color:#16a34a;' : 'background:#f0f2f5;color:#555;border-color:#e5e9f0;';
+      return '<button class="tbtn" id="sbtn-'+s.replace(/[:\s-]/g,'')+'" onclick="saatDegistir(\''+s+'\','+grup.id+')" style="'+stl+'"><i class="fas fa-clock"></i> '+s+'</button>';
+    }).join('');
+  document.getElementById('yoklama-liste').before(div);
+}
+
+function saatDegistir(saat, grupId) {
+  secilenSaat = saat;
+  var grup = gruplar.find(function(g){return g.id===grupId;});
+  if (!grup) return;
+  // Saat butonlarını güncelle
+  grup.saatler.forEach(function(s){
+    var btn = document.getElementById('sbtn-'+s.replace(/[:\s-]/g,''));
+    if (btn) {
+      if (s === saat) { btn.style.background='#16a34a'; btn.style.color='white'; btn.style.borderColor='#16a34a'; }
+      else { btn.style.background='#f0f2f5'; btn.style.color='#555'; btn.style.borderColor='#e5e9f0'; }
+    }
+  });
+  // Yoklama verisini yeniden yükle
+  spDurum = {};
+  grup.sporcular.forEach(function(s){spDurum[s.id]='bekle';});
+  var tarih = document.getElementById('secili-tarih').value;
+  var mevcutYok = yoklamalar.find(function(y){return y.grupId===grupId && y.tarih===tarih && y.saat===saat;});
+  if (mevcutYok) mevcutYok.sporcular.forEach(function(s){spDurum[s.id]=s.durum;});
+  renderSporcuListesi(grup.sporcular);
+  document.getElementById('yok-saat-badge').innerHTML = '<i class="fas fa-clock"></i> ' + saat;
+  ozGuncelle(grup.sporcular.length);
+}
+
+function renderSporcuListesi(sporcular) {
+  var liste = document.getElementById('yoklama-liste');
+  if (!sporcular.length) {
+    liste.innerHTML = '<div class="emp"><i class="fas fa-user-slash"></i><p>Bu grupta sporcu yok</p></div>';
+    return;
+  }
+  liste.innerHTML = sporcular.map(function(s, i) {
+    var d = spDurum[s.id] || 'bekle';
+    var cls = d==='geldi'?' geldi-row':d==='gelmedi'?' gelmedi-row':'';
+    var avCls = d==='geldi'?'geldi':d==='gelmedi'?'gelmedi':'bekle';
+    var ini = s.ad.split(' ').map(function(k){return k[0];}).join('').slice(0,2).toUpperCase();
+    return '<div class="sp-row'+cls+'" id="sprow-'+s.id+'">'
+      +'<span class="sp-num">'+(i+1)+'</span>'
+      +'<div class="sp-av '+avCls+'" id="spav-'+s.id+'">'+ini+'</div>'
+      +'<div class="sp-info"><div class="sp-ad">'+s.ad+'</div><div class="sp-dogum">'+s.dogum+'</div></div>'
+      +'<span class="sp-durum-label '+d+'" id="splbl-'+s.id+'">'+(d==='geldi'?'Geldi':d==='gelmedi'?'Gelmedi':'Belirsiz')+'</span>'
+      +'<div class="durum-btns">'
+        +'<button class="dbt geldi-btn'+(d==='geldi'?' on':'')+'" id="dbg-'+s.id+'" onclick="durumSec('+s.id+',\'geldi\')" title="Geldi">&#10003;</button>'
+        +'<button class="dbt gelmedi-btn'+(d==='gelmedi'?' on':'')+'" id="dbgm-'+s.id+'" onclick="durumSec('+s.id+',\'gelmedi\')" title="Gelmedi">&#10007;</button>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+// ===== DURUM SEÇ =====
+function durumSec(spId, durum) {
+  // Toggle: aynı duruma tıklayınca bekle'ye döner
+  if (spDurum[spId] === durum) durum = 'bekle';
+  spDurum[spId] = durum;
+
+  // Row güncelle
+  var row = document.getElementById('sprow-'+spId);
+  if (row) {
+    row.className = 'sp-row' + (durum==='geldi'?' geldi-row':durum==='gelmedi'?' gelmedi-row':'');
+  }
+  // Avatar güncelle
+  var av = document.getElementById('spav-'+spId);
+  if (av) { av.className = 'sp-av '+(durum==='geldi'?'geldi':durum==='gelmedi'?'gelmedi':'bekle'); }
+  // Label güncelle
+  var lbl = document.getElementById('splbl-'+spId);
+  if (lbl) { lbl.className='sp-durum-label '+durum; lbl.textContent=durum==='geldi'?'Geldi':durum==='gelmedi'?'Gelmedi':'Belirsiz'; }
+  // Butonları güncelle
+  var bg = document.getElementById('dbg-'+spId);
+  var bgm = document.getElementById('dbgm-'+spId);
+  if (bg) bg.classList.toggle('on', durum==='geldi');
+  if (bgm) bgm.classList.toggle('on', durum==='gelmedi');
+
+  // Özet güncelle
+  var grup = gruplar.find(function(g){return g.id===secGrupId;});
+  if (grup) ozGuncelle(grup.sporcular.length);
+}
+
+// ===== TOPLU İŞARET =====
+function topluIsaret(durum) {
+  var grup = gruplar.find(function(g){return g.id===secGrupId;});
+  if (!grup) return;
+  grup.sporcular.forEach(function(s){ spDurum[s.id]=durum; });
+  renderSporcuListesi(grup.sporcular);
+  ozGuncelle(grup.sporcular.length);
+}
+
+// ===== ÖZET GÜNCELLE =====
+function ozGuncelle(toplam) {
+  var g=0, gm=0, b=0;
+  Object.keys(spDurum).forEach(function(k){
+    if (spDurum[k]==='geldi') g++;
+    else if (spDurum[k]==='gelmedi') gm++;
+    else b++;
+  });
+  document.getElementById('oz-geldi').textContent = g;
+  document.getElementById('oz-gelmedi').textContent = gm;
+  document.getElementById('oz-bekle').textContent = b;
+}
+
+// ===== YOKLAMA KAYDET =====
+function yoklamaKaydet() {
+  var grup = gruplar.find(function(g){return g.id===secGrupId;});
+  if (!grup) return;
+  var tarih = document.getElementById('secili-tarih').value;
+  var tarihObj = tarih ? new Date(tarih) : new Date();
+  var gunKisa = gunMap[tarihObj.getDay()];
+  var ant = antrenorler.find(function(a){return a.id===secAntrenorId;});
+
+  var sporcuVeri = grup.sporcular.map(function(s){
+    return {id:s.id, ad:s.ad, dogum:s.dogum, durum:spDurum[s.id]||'bekle'};
+  });
+
+  var kayit = {
+    id: tarih+'_'+grup.id+'_'+secilenSaat.replace(/[:\s-]/g,''),
+    tarih: tarih,
+    gun: gunKisa,
+    grupId: grup.id,
+    grupAd: grup.ad,
+    grupRenk: grup.renk || '#D01C2A',
+    havuzAd: grup.havuzAd,
+    saat: secilenSaat,
+    antrenorId: secAntrenorId,
+    antrenorAd: ant ? ant.ad+' '+ant.soyad : '',
+    sporcular: sporcuVeri,
+    kaydedildi: new Date().toISOString()
+  };
+
+  // Güncelle ya da ekle
+  var idx = -1;
+  for (var i=0; i<yoklamalar.length; i++) {
+    if (yoklamalar[i].id === kayit.id) { idx=i; break; }
+  }
+  if (idx !== -1) yoklamalar[idx] = kayit;
+  else yoklamalar.push(kayit);
+
+  localStorage.setItem('orca_yoklama', JSON.stringify(yoklamalar));
+
+  var geldi = sporcuVeri.filter(function(s){return s.durum==='geldi';}).length;
+  var gelmedi = sporcuVeri.filter(function(s){return s.durum==='gelmedi';}).length;
+  showToast('Yoklama kaydedildi! ' + geldi + ' geldi, ' + gelmedi + ' gelmedi.');
+
+  // Adımı tamamlandı olarak işaretle
+  stepDone(3, geldi + '/' + sporcuVeri.length + ' katilim');
+  gecmisSelDoldur();
+}
+
+// ===== ADIM YÖNETİMİ =====
+function adimGit(adim) {
+  document.getElementById('adim1-kart').style.display = adim===1?'block':'none';
+  document.getElementById('adim2-kart').style.display = adim===2?'block':'none';
+  document.getElementById('adim3-kart').style.display = adim===3?'block':'none';
+}
+function adimGeri(adim) {
+  if (adim===1) { secAntrenorId=null; stepReset(1); stepReset(2); stepReset(3); }
+  if (adim===2) { secGrupId=null; stepReset(2); stepReset(3); }
+  adimGit(adim);
+}
+function stepDone(n, val) {
+  document.getElementById('snum'+n).className='step-num done';
+  document.getElementById('snum'+n).innerHTML='<i class="fas fa-check" style="font-size:12px;"></i>';
+  document.getElementById('step'+n+'-val').textContent = val;
+  if (n < 3) { document.getElementById('ssep'+n).classList.add('done'); stepActive(n+1); }
+}
+function stepActive(n, val) {
+  document.getElementById('snum'+n).className='step-num active';
+  document.getElementById('snum'+n).textContent = n;
+  if (val) document.getElementById('step'+n+'-val').textContent = val;
+}
+function stepReset(n) {
+  document.getElementById('snum'+n).className='step-num idle';
+  document.getElementById('snum'+n).textContent = n;
+  var vMap = {1:'Secin...',2:'Bekliyor...',3:'Bekliyor...'};
+  document.getElementById('step'+n+'-val').textContent = vMap[n];
+  if (n <= 2) document.getElementById('ssep'+n).classList.remove('done');
+  if (n===1) stepActive(1);
+}
+
+// ===== GEÇMİŞ YOKLAMALAR =====
+function gecmisSelDoldur() {
+  var fa = document.getElementById('gf-ant');
+  var cur = fa.value;
+  fa.innerHTML = '<option value="">Tumu</option>';
+  antrenorler.forEach(function(a){fa.innerHTML+='<option value="'+a.id+'">'+a.ad+' '+a.soyad+'</option>';});
+  fa.value = cur;
+
+  var fg = document.getElementById('gf-grup');
+  var curg = fg.value;
+  fg.innerHTML = '<option value="">Tumu</option>';
+  var grupAdlar = [];
+  yoklamalar.forEach(function(y){if(grupAdlar.indexOf(y.grupAd)===-1)grupAdlar.push(y.grupAd);});
+  grupAdlar.forEach(function(ad){fg.innerHTML+='<option value="'+ad+'">'+ad+'</option>';});
+  fg.value = curg;
+}
+
+function gecmisRender() {
+  var fa = document.getElementById('gf-ant').value;
+  var ft = document.getElementById('gf-tarih').value;
+  var fg = document.getElementById('gf-grup').value;
+
+  var filtreli = yoklamalar.filter(function(y){
+    if (fa && String(y.antrenorId) !== fa) return false;
+    if (ft && y.tarih !== ft) return false;
+    if (fg && y.grupAd !== fg) return false;
+    return true;
+  }).sort(function(a,b){return b.tarih.localeCompare(a.tarih);});
+
+  var wrap = document.getElementById('gecmis-wrap');
+  if (!filtreli.length) {
+    wrap.innerHTML = '<div class="emp"><i class="fas fa-clipboard-list"></i><p>Yoklama kaydi bulunamadi</p><small>Yoklama Al sekmesinden yoklama ekleyin</small></div>';
+    return;
+  }
+
+  wrap.innerHTML = filtreli.map(function(y) {
+    var geldi = y.sporcular.filter(function(s){return s.durum==='geldi';}).length;
+    var gelmedi = y.sporcular.filter(function(s){return s.durum==='gelmedi';}).length;
+    var bekle = y.sporcular.filter(function(s){return s.durum==='bekle';}).length;
+    var yuzde = y.sporcular.length ? Math.round(geldi/y.sporcular.length*100) : 0;
+
+    return '<div class="gecmis-krt" id="gk-'+y.id+'">'
+      +'<div class="gk-head" onclick="gecmisToggle(\''+y.id+'\')">'
+        +'<div class="gk-renk" style="background:'+(y.grupRenk||'#D01C2A')+';"></div>'
+        +'<div class="gk-info">'
+          +'<div class="gk-ad">'+y.grupAd+'</div>'
+          +'<div class="gk-meta">'
+            +'<span><i class="fas fa-calendar"></i>'+y.tarih+' '+y.gun+'</span>'
+            +'<span><i class="fas fa-clock"></i>'+y.saat+'</span>'
+            +'<span><i class="fas fa-swimming-pool"></i>'+y.havuzAd+'</span>'
+            +'<span><i class="fas fa-user"></i>'+y.antrenorAd+'</span>'
+          +'</div>'
+        +'</div>'
+        +'<div class="gk-ozet">'
+          +'<span class="gk-pill gkp-g"><i class="fas fa-check"></i>'+geldi+'</span>'
+          +'<span class="gk-pill gkp-gm"><i class="fas fa-times"></i>'+gelmedi+'</span>'
+          +(bekle?'<span class="gk-pill gkp-b"><i class="fas fa-question"></i>'+bekle+'</span>':'')
+          +'<span style="font-size:12px;font-weight:800;color:'+(yuzde>=80?'#16a34a':yuzde>=50?'#d97706':'#dc2626')+';">%'+yuzde+'</span>'
+        +'</div>'
+        +'<button class="gk-tog"><i class="fas fa-chevron-down"></i></button>'
+      +'</div>'
+      +'<div class="gk-detay">'
+        +'<div class="gk-sp-list">'
+          +y.sporcular.map(function(s){
+            var cls = s.durum==='geldi'?'g':'gm';
+            var lbl = s.durum==='geldi'?'Geldi':s.durum==='gelmedi'?'Gelmedi':'Belirsiz';
+            if(s.durum==='bekle'){cls='';lbl='Belirsiz';}
+            return '<div class="gk-sp-item'+(s.durum!=='bekle'?' '+cls:'')+'">'
+              +'<div class="gk-sp-dot'+(s.durum!=='bekle'?' '+cls:'')+'"></div>'
+              +'<span class="gk-sp-ad">'+s.ad+'</span>'
+              +'<span style="font-size:11px;color:#94a3b8;">'+s.dogum+'</span>'
+              +'<span class="gk-sp-st'+(s.durum!=='bekle'?' '+cls:'')+'">'+lbl+'</span>'
+              +'</div>';
+          }).join('')
+        +'</div>'
+        +'<div style="margin-top:10px;display:flex;gap:8px;">'
+          +'<button class="tbtn tbtn-g" onclick="kayitDuzenle(\''+y.id+'\')"><i class="fas fa-edit"></i> Duzenle</button>'
+          +'<button class="tbtn tbtn-gm" onclick="kayitSil(\''+y.id+'\')"><i class="fas fa-trash"></i> Sil</button>'
+        +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function gecmisToggle(id) {
+  var el = document.getElementById('gk-'+id);
+  if (el) el.classList.toggle('op');
+}
+
+function kayitSil(id) {
+  yoklamalar = yoklamalar.filter(function(y){return y.id!==id;});
+  localStorage.setItem('orca_yoklama', JSON.stringify(yoklamalar));
+  gecmisRender();
+  showToast('Yoklama kaydi silindi');
+}
+
+function kayitDuzenle(id) {
+  var kayit = yoklamalar.find(function(y){return y.id===id;});
+  if (!kayit) return;
+
+  // Tarihi ayarla
+  document.getElementById('secili-tarih').value = kayit.tarih;
+  // Antrenörü seç
+  secAntrenorId = kayit.antrenorId;
+  // Grubu seç
+  secGrupId = kayit.grupId;
+  secilenSaat = kayit.saat;
+
+  var ant = antrenorler.find(function(a){return a.id===kayit.antrenorId;});
+  var grup = gruplar.find(function(g){return g.id===kayit.grupId;});
+
+  // Sekme değiştir
+  switchTab('yoklama', document.getElementById('tb-yoklama'));
+
+  // Adımları güncelle
+  if (ant) stepDone(1, ant.ad+' '+ant.soyad);
+  if (grup) stepDone(2, grup.ad+' - '+grup.havuzAd);
+  antRender();
+
+  if (grup) {
+    adimGit(3);
+    // Önceki durum verilerini yükle
+    spDurum = {};
+    kayit.sporcular.forEach(function(s){spDurum[s.id]=s.durum;});
+    yoklamaListeRender(grup);
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg, err) {
+  var t=document.getElementById('toast'), ic=document.getElementById('tic');
+  document.getElementById('tmsg').textContent=msg;
+  if(err){t.style.background='#D01C2A';ic.style.color='#fca5a5';ic.className='fas fa-exclamation-circle';}
+  else{t.style.background='#0D1B2A';ic.style.color='#4ade80';ic.className='fas fa-check-circle';}
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3500);
+}
+</script>
+</body>
+</html>
